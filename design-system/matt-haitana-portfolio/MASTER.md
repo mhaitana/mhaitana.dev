@@ -4,69 +4,77 @@ How the site looks, and the rules that keep it consistent. The code is the sourc
 
 ## Brand
 
-Warm paper, ink and one cobalt accent. Square corners, hairline rules and large Archivo headings.
+A sibling of haitechlabs.com: the same light paper, DM Sans, pill buttons, rounded white cards and engraved illustration, with green where Labs uses blue. The site shares the style only. It doesn't mention or link to Haitech Labs.
 
 - **Audience:** hiring teams. Pages lead to the résumé or to Contact.
-- **Mark:** the MH monogram, where the M and H share a stem. `lib/brand.ts` holds the shape, `components/logo-mark.tsx` draws it in the header, and `app/icon.svg` carries a copy.
-- **Generated files:** after changing the mark or the name lockup, run `npm run brand:assets`. It renders the favicon, app icons and `public/og.png` (the image shown when a link is shared).
+- **Mark:** a slanted M with the same lean as the Labs H. `lib/brand.ts` holds the shape, `components/logo-mark.tsx` draws it in the header and footer, and `app/icon.svg` carries a copy.
+- **Full stop:** the name and page titles end with a green full stop.
+- **Illustration:** an original coastal landscape, drawn in code by `scripts/generate-hero-art.mjs`. Run `npm run brand:art` to redraw it. `public/landscape.webp` holds only the ink, and CSS uses it as a mask, so its colour comes from `--artwork`.
+- **Generated files:** after changing the mark, the name or the illustration, run `npm run brand:assets`. It renders the favicon, app icons and `public/og.png` (the image shown when a link is shared).
 
 ## Colour
 
-| Token | Light | Dark | Dark band | Used for |
-|---|---|---|---|---|
-| `--background` | `#f6f4ee` | `#101112` | `#111214` | Page |
-| `--card` | `#fbfaf6` | `#151719` | `#1a1c1f` | Cards and every second section |
-| `--foreground` | `#111214` | `#f2f0e9` | `#f6f4ee` | Text |
-| `--muted-foreground` | `#5c5d61` | `#a6a6a3` | `#b3b1aa` | Supporting text |
-| `--primary` | `#2558e6` | `#7595ff` | `#91aaff` | Main button, links, labels and data |
-| `--border` | `#d4d0c7` | `#323438` | `#35373c` | Hairlines |
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| `--background` | `#fcfbf7` | `#10131a` | Page |
+| `--card` | `#ffffff` | `#181c25` | Cards |
+| `--foreground` | `#12151d` | `#f5f4ef` | Text and the dark button |
+| `--muted-foreground` | `#4b5160` | `#a9afbb` | Supporting text |
+| `--primary` | `#00783f` | `#5bd394` | Main button, links, labels and data |
+| `--primary-hover` | `#005a2f` | `#86e4b2` | Main button on hover |
+| `--secondary` | `#e4f4e9` | `#14281f` | The tinted band above the footer |
+| `--muted` | `#f1f1ed` | `#242934` | Small tags |
+| `--border` | `#dedfdc` | `#2d323d` | Hairlines and card edges |
+| `--artwork` | `#00783f` | `#2f8a5c` | The illustration |
 
-The dark band is `.inverse-surface`: the homepage timeline and the footer. It redefines the tokens, so anything inside it works without special cases. In dark mode its background drops to `#0a0b0c`.
-
-- Cobalt is the only accent. Use one filled cobalt button per view, and an outline button for the second action.
-- Text contrast is at least 4.5:1 in every theme. The lowest pair is cobalt on paper, at 5.3:1.
+- Green is the only accent. `#00783f` has the same lightness as the Labs blue, so the two sites carry equal weight.
+- To try another accent, change `--primary`, `--primary-hover`, `--ring`, `--secondary`, `--accent` and `--artwork` in both themes, then the colours in `app/icon.svg` and `scripts/generate-brand-assets.mjs`.
+- Text contrast is at least 4.5:1 in every theme. The lowest pair is green on paper, at 5.4:1.
 - Colour never carries meaning alone. The timeline hatches casual and reserve roles, and every bar has its value in text.
 
 ## Type
 
-Archivo for headings, Space Grotesk for text, and the system monospace for small labels.
+DM Sans throughout, with the system monospace for the small green label above a title.
 
 | Class | Size | Used for |
 |---|---|---|
-| `.display-type` | 22% of its column, up to 156px | The name on the homepage, nowhere else |
-| `.page-title` | 40 to 72px | Each page's `h1` |
-| `.section-title` | 30 to 44px | Section `h2` |
+| `.display-type` | 45 to 106px | The name on the homepage, nowhere else |
+| `.page-title` | 40 to 68px | Each page's `h1` |
+| `.section-title` | 30 to 42px | Section `h2` |
 | `text-lg` | 18px | Introductions |
 | Default | 16px | Body text |
 | `text-sm` | 15px | Supporting text |
-| `.eyebrow` | 13px, uppercase, cobalt | The page name above an `h1` |
-| `.label` | 13px | Metadata |
+| `.label` | 14px | Metadata |
+| `.eyebrow` | 13px, uppercase, green | The label above an `h1` |
 
-13px is the smallest text on the site.
+Headings are weight 660 to 670. 13px is the smallest text on the site.
 
 ## Layout
 
 - `Container` is 1280px wide at most, with 20, 32 or 48px side gutters.
-- `.section-space` gives sections 56 to 96px above and below. Neighbouring sections alternate between page and card backgrounds, with a hairline between them.
-- `.grid-texture` draws the brand grid behind page headers only, fading out towards the bottom.
+- `.section-space` gives sections 56 to 90px above and below, with a hairline between them. Every section sits on the page colour.
+- `--gap` spaces cards 18 to 28px apart.
 - The main links show from 768px. Below that they move into the menu, and Contact stays visible.
+- The illustration runs off the right and bottom of the homepage header, and fades out before it reaches the text. Below 720px it sits under the buttons.
 - Every page works from 320px wide with no sideways scrolling.
 
 ## Components
 
 | Component | What it does |
 |---|---|
+| `.panel` | The white card: 18px corners (15px on phones) and a hairline edge |
 | `PageHeader` | Page name, `h1`, optional introduction and action |
 | `SectionHeading` | Section title, optional description and link |
 | `CareerTimeline` | Every role on one time axis, built from `lib/data.ts` |
 | `ExperienceCard` | One role in full, with its achievements behind a toggle |
 | `ProjectCard` | One public repository. The whole card is the link |
-| `LinkButton`, `Button` | 44px tall, or 52px for `lg`. Hover fills with ink |
+| `TechnologyBadge` | A small grey tag |
+| `LinkButton`, `Button` | Pills, 44 to 50px tall. Green for the main action, dark for Contact, outline for a second action |
 | `.disclosure` | The shared style for every `<details>` toggle |
 
 ## Motion
 
-Colour changes take 150ms and a few small arrows move. Nothing fades or slides in, so content is visible straight away and without JavaScript. Reduced-motion settings turn the rest off.
+Colour changes take 150 to 200ms, and buttons shrink slightly when pressed. Nothing fades or slides in, so content is visible straight away and without JavaScript. Reduced-motion settings turn the rest off.
 
 ## Words
 
@@ -76,5 +84,6 @@ Colour changes take 150ms and a few small arrows move. Nothing fades or slides i
 
 ## Avoid
 
-- Rounded corners, shadows, gradients or a second accent colour.
+- A second accent colour, gradients, or shadows beyond the soft one on a hovered project card.
+- Photos, or artwork copied from Haitech Labs.
 - CSS outside a cascade layer. It beats every Tailwind utility, which once turned all the coloured borders grey.

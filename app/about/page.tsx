@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/container";
 import { ExperienceCard } from "@/components/experience-card";
 import { LinkButton } from "@/components/link-button";
@@ -43,24 +44,24 @@ export default function AboutPage() {
               <p className="text-muted-foreground">I started out building tools and simulations for the New Zealand Defence Force, and I still serve as an army reservist. Both shape how I lead and take responsibility for outcomes.</p>
             </div>
             <aside aria-label="At a glance">
-              <dl className="border-b border-border">
+              <dl className="panel divide-y divide-border px-6 py-2 sm:px-7">
                 {glance.map(({ term, detail }) => (
-                  <div key={term} className="border-t border-border py-4">
+                  <div key={term} className="py-4">
                     <dt className="label">{term}</dt>
                     <dd className="mt-1 font-semibold">{detail}</dd>
                   </div>
                 ))}
               </dl>
-              <LinkButton href="/resume" className="mt-6">View résumé</LinkButton>
+              <LinkButton href="/resume" className="mt-6">View résumé<ArrowRight aria-hidden="true" /></LinkButton>
             </aside>
           </div>
         </Container>
       </section>
 
-      <section id="experience" className="section-space border-y border-border bg-card">
+      <section id="experience" className="section-space border-y border-border">
         <Container>
           <SectionHeading title="Experience" />
-          <div className="mt-8">
+          <div className="mt-8 grid gap-(--gap)">
             {/* Domain holds the most evidence, so it starts open. */}
             {experiences.map((experience) => <ExperienceCard key={experience.id} experience={experience} defaultOpen={experience.id === "domain"} />)}
           </div>
@@ -70,9 +71,9 @@ export default function AboutPage() {
       <section id="skills" className="section-space">
         <Container>
           <SectionHeading title="Skills" description="What I use most, where I’ve used it, and what I’m exploring now." />
-          <div className="mt-10 grid border-l border-t border-border lg:grid-cols-3">
+          <div className="mt-8 grid gap-(--gap) lg:grid-cols-3">
             {skillCategories.map((category) => (
-              <div key={category.name} className="min-w-0 border-b border-r border-border p-6 sm:p-8">
+              <div key={category.name} className="panel min-w-0 p-6 sm:p-8">
                 <h3 className="text-xl font-bold tracking-tight">{category.name}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{category.context}</p>
                 <ul className="mt-6 space-y-2.5 border-t border-border pt-6">
@@ -84,12 +85,12 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      <section className="section-space border-t border-border bg-card">
+      <section className="section-space border-t border-border">
         <Container>
           <SectionHeading title="How I work" />
-          <div className="mt-10 grid gap-10 md:grid-cols-3">
+          <div className="mt-8 grid gap-x-12 gap-y-9 md:grid-cols-3">
             {principles.map(({ title, body }) => (
-              <div key={title} className="border-l-2 border-primary pl-5">
+              <div key={title}>
                 <h3 className="text-xl font-bold tracking-tight">{title}</h3>
                 <p className="mt-2 text-muted-foreground">{body}</p>
               </div>

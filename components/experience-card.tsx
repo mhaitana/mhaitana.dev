@@ -19,7 +19,7 @@ export function ExperienceCard({ experience, defaultOpen = false }: ExperienceCa
   const panelId = `experience-${experience.id}-details`;
 
   return (
-    <article id={`experience-${experience.id}`} className="grid gap-x-10 gap-y-5 border-t border-border py-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:py-10">
+    <article id={`experience-${experience.id}`} className="panel grid gap-x-10 gap-y-5 p-6 sm:p-8 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
       <div className="text-sm">
         <p className="font-semibold">{experience.period}</p>
         <p className="text-muted-foreground">{experience.duration} · {experience.type}</p>
@@ -27,7 +27,7 @@ export function ExperienceCard({ experience, defaultOpen = false }: ExperienceCa
       </div>
 
       <div className="min-w-0">
-        <h3 className="text-2xl font-bold leading-snug tracking-tight">{experience.title}</h3>
+        <h3 className="text-2xl font-bold leading-snug tracking-tight sm:text-[1.7rem]">{experience.title}</h3>
         {experience.companyUrl ? (
           <a href={experience.companyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline">
             {experience.company}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
@@ -55,7 +55,7 @@ export function ExperienceCard({ experience, defaultOpen = false }: ExperienceCa
               <span className="sr-only"> for {experience.company}</span>
               <ChevronDown aria-hidden="true" />
             </summary>
-            <ul id={panelId} className="max-w-[72ch] list-[square] space-y-3 pb-1 pl-5 pt-2 marker:text-primary">
+            <ul id={panelId} className="max-w-[72ch] list-disc space-y-3 pb-1 pl-5 pt-2 marker:text-primary">
               {experience.achievements.map((achievement) => <li key={achievement} className="pl-1">{achievement}</li>)}
             </ul>
           </details>

@@ -44,32 +44,32 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background">
       <nav className="mx-auto flex h-18 max-w-7xl items-center gap-2 px-5 sm:px-8 lg:px-12" aria-label="Main navigation">
-        <Link href="/" className="group mr-auto flex min-h-11 items-center gap-3" aria-label="Matt Haitana, home">
-          <LogoMark className="transition-colors group-hover:text-primary" />
-          <span className="hidden font-heading text-lg font-bold tracking-tight sm:block">Matt Haitana</span>
+        <Link href="/" className="mr-auto flex min-h-11 items-center gap-2.5" aria-label="Matt Haitana, home">
+          <LogoMark />
+          <span className="hidden text-xl font-[740] tracking-[-0.046em] min-[25rem]:block sm:text-2xl">Matt Haitana</span>
         </Link>
 
-        <div className="mr-4 hidden h-full items-stretch md:flex">
+        <div className="mr-3 hidden h-full items-stretch md:flex">
           {pageLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               aria-current={current(link.href)}
-              className="relative flex items-center px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-4 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-primary"
+              className="relative flex items-center px-4 font-medium transition-colors hover:text-primary aria-[current=page]:text-primary aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-4 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-primary"
             >
               {link.label}
             </Link>
           ))}
         </div>
 
-        <Link href="/contact" aria-current={current("/contact")} className={cn(buttonVariants({ variant: "outline" }), "px-4 aria-[current=page]:border-foreground aria-[current=page]:bg-foreground aria-[current=page]:text-background sm:px-5")}>Contact</Link>
+        <Link href="/contact" aria-current={current("/contact")} className={cn(buttonVariants({ variant: "dark", size: "sm" }), "aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground")}>Contact</Link>
 
         <button
           type="button"
           onClick={() => setTheme(nextTheme)}
           aria-label={themeLabel}
           title={themeLabel}
-          className="flex size-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <ThemeIcon className="size-5" aria-hidden="true" />
         </button>
@@ -84,7 +84,7 @@ export function Navbar() {
             }
           }}
         >
-          <summary aria-label="Navigation menu" className="-mr-3 flex size-11 list-none items-center justify-center hover:bg-muted [&::-webkit-details-marker]:hidden">
+          <summary aria-label="Navigation menu" className="-mr-3 flex size-11 list-none items-center justify-center rounded-full hover:bg-muted [&::-webkit-details-marker]:hidden">
             <Menu className="size-6 group-open/menu:hidden" aria-hidden="true" />
             <X className="hidden size-6 group-open/menu:block" aria-hidden="true" />
           </summary>
@@ -95,7 +95,7 @@ export function Navbar() {
                   href={link.href}
                   onClick={closeMenu}
                   aria-current={current(link.href)}
-                  className="flex min-h-14 items-center font-heading text-xl font-bold tracking-tight hover:text-primary aria-[current=page]:text-primary"
+                  className="flex min-h-14 items-center text-xl font-bold tracking-tight hover:text-primary aria-[current=page]:text-primary"
                 >
                   {link.label}
                 </Link>

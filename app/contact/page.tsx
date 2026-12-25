@@ -30,7 +30,7 @@ export default function ContactPage() {
         <Container className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-20">
           <div className="min-w-0">
             <h2 className="label">Email</h2>
-            <p className="mt-2 font-heading text-[clamp(1.5rem,4vw,2.75rem)] font-bold leading-tight tracking-tight">
+            <p className="mt-2 text-[clamp(1.6rem,4.4vw,3rem)] font-bold leading-tight tracking-tight">
               <a href={`mailto:${profile.email}`} className="underline-offset-8 hover:text-primary hover:underline">{profile.email}</a>
             </p>
             <div className="mt-7 flex flex-wrap items-start gap-3">
@@ -41,10 +41,10 @@ export default function ContactPage() {
 
           <div className="min-w-0">
             <h2 className="label">Elsewhere</h2>
-            <ul className="mt-3 border-b border-border">
+            <ul className="panel mt-3 divide-y divide-border overflow-hidden">
               {socialLinks.map((link) => (
-                <li key={link.label} className="border-t border-border">
-                  <a href={link.href} target="_blank" rel="noopener noreferrer" className="group flex min-h-16 items-center gap-4 hover:text-primary">
+                <li key={link.label}>
+                  <a href={link.href} target="_blank" rel="noopener noreferrer" className="group flex min-h-18 items-center gap-4 px-6 -outline-offset-4 hover:text-primary">
                     <link.icon className="size-5 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden="true" />
                     <span className="font-semibold">{link.label}</span>
                     <span className="text-muted-foreground">{link.value}</span>

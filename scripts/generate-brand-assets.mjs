@@ -28,17 +28,17 @@ function encodeIco(images) {
 }
 
 const card = `
-  <div class="grid-texture" style="box-sizing:border-box;width:1200px;height:630px;padding:64px 72px;display:flex;flex-direction:column;background:var(--background)">
-    <div style="display:flex;align-items:center;gap:20px">
-      <div style="width:64px;height:64px">${icon}</div>
-      <span style="font:700 30px var(--font-archivo);letter-spacing:-0.02em">mhaitana.dev</span>
+  <div class="hero" style="box-sizing:border-box;width:1200px;height:630px;padding:60px 72px;align-items:flex-start;background:var(--background)">
+    <div>
+      <div style="display:flex;align-items:center;gap:18px;font-weight:700;font-size:32px;letter-spacing:-0.03em">
+        <div style="width:66px;height:46px">${icon.replace("0 -8 52 52", "0 0 52 36")}</div>mhaitana.dev
+      </div>
+      <div class="display-type" style="margin-top:42px;font-size:138px">Matt Haitana<span style="color:var(--primary)">.</span></div>
+      <div style="margin-top:26px;font-weight:500;font-size:38px;line-height:1.35;letter-spacing:-0.025em">
+        Senior Software Engineer<div style="color:var(--muted-foreground)">Melbourne, Australia</div>
+      </div>
     </div>
-    <div class="display-type" style="margin-top:auto;font-size:176px;text-transform:uppercase">
-      <div>Matt</div><div style="color:var(--primary)">Haitana</div>
-    </div>
-    <div style="margin-top:36px;padding-top:26px;border-top:2px solid var(--foreground);display:flex;justify-content:space-between;font:500 30px var(--font-space-grotesk)">
-      <span>Senior Software Engineer</span><span style="color:var(--muted-foreground)">Melbourne, Australia</span>
-    </div>
+    <div class="hero-art" style="width:850px"></div>
   </div>`;
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -48,13 +48,17 @@ try {
   const renderIcon = async (size) => {
     await page.setViewportSize({ width: size, height: size });
     await page.setContent(`<style>body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${icon}`);
-    return page.screenshot({ type: "png" });
+    return page.screenshot({ type: "png", omitBackground: true });
   };
   await writeFile("app/icon1.png", await renderIcon(512));
-  await writeFile("app/apple-icon.png", await renderIcon(180));
   const images = [];
   for (const size of [16, 32, 48]) images.push({ size, png: await renderIcon(size) });
   await writeFile("app/favicon.ico", encodeIco(images));
+
+  // Home Screen icons can't be transparent, so this one is white on green.
+  await page.setViewportSize({ width: 180, height: 180 });
+  await page.setContent(`<style>body{margin:0;background:#00783f}svg{display:block;box-sizing:border-box;width:180px;height:180px;padding:32px}svg path{fill:#fff!important}</style>${icon}`);
+  await writeFile("app/apple-icon.png", await page.screenshot({ type: "png" }));
 
   // Load the site for its stylesheet and fonts, then swap in the card.
   await page.setViewportSize({ width: 1200, height: 630 });

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const routes = ["/", "/about", "/github", "/contact", "/resume"];
 
-test("the name stays on two lines inside its column at every width", async ({ page }) => {
+test("the name stays on one line inside its column at every width", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   for (const width of [320, 390, 768, 1023, 1024, 1280, 1440, 1920]) {
@@ -13,14 +13,32 @@ test("the name stays on two lines inside its column at every width", async ({ pa
       range.selectNodeContents(heading);
       return {
         lines: Math.round(heading.getBoundingClientRect().height / parseFloat(lineHeight)),
-        spare: heading.parentElement!.getBoundingClientRect().right - range.getBoundingClientRect().right,
+        spare: heading.parentElement!.getBoundingClientRect().right - parseFloat(getComputedStyle(heading.parentElement!).paddingRight) - range.getBoundingClientRect().right,
         size: parseFloat(fontSize),
       };
     });
-    expect(name.lines, `Lines at ${width}px`).toBe(2);
+    expect(name.lines, `Lines at ${width}px`).toBe(1);
     expect(name.spare, `Overflow at ${width}px`).toBeGreaterThanOrEqual(0);
-    expect(name.size, `Size at ${width}px`).toBeGreaterThan(56);
+    expect(name.size, `Size at ${width}px`).toBeGreaterThan(44);
   }
+});
+
+test("the homepage illustration loads, stays decorative and changes with the theme", async ({ page, request }) => {
+  expect((await request.get("/landscape.webp")).headers()["content-type"]).toBe("image/webp");
+  const colours = new Set<string>();
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+    await page.goto("/");
+    const art = page.locator(".hero-art");
+    await expect(art).toHaveAttribute("aria-hidden", "true");
+    const style = await art.evaluate((element) => {
+      const { backgroundColor, maskImage } = getComputedStyle(element);
+      return { backgroundColor, maskImage };
+    });
+    expect(style.maskImage).toContain("/landscape.webp");
+    colours.add(style.backgroundColor);
+  }
+  expect(colours.size).toBe(2);
 });
 
 test("the main links and Contact are visible from tablet width up", async ({ page }) => {
@@ -34,7 +52,7 @@ test("the main links and Contact are visible from tablet width up", async ({ pag
 });
 
 test("accent borders keep their colour instead of falling back to grey", async ({ page }) => {
-  await page.goto("/about");
+  await page.goto("/");
   const colours = await page.locator("main .border-primary").evaluateAll((elements) => elements.map((element) => {
     const { borderLeftColor, borderColor } = getComputedStyle(element);
     const accent = document.createElement("i");

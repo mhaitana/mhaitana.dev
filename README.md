@@ -94,6 +94,6 @@ npm run resume:pdf
 
 After updating `lib/data.ts`, regenerate `public/resume.pdf` with `npm run resume:pdf` and include it with the source changes. The generator prints `/resume`, so there is no separate PDF content to maintain. Review the generated pages before publishing.
 
-After changing the MH mark or the homepage name, run `npm run brand:assets` against the same server. It regenerates the favicon, app icons and `public/og.png`, the image shown when a link to the site is shared.
+After changing the M mark, the homepage name or the illustration, run `npm run brand:assets` against the same server. It regenerates the favicon, app icons and `public/og.png`, the image shown when a link to the site is shared.
 
 The Projects page reads the committed GitHub snapshot only; `npm run sync-github` refreshes it. A stale label is intentional until a new snapshot is committed and deployed.

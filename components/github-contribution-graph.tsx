@@ -3,7 +3,7 @@ import { formatGitHubDate, getContributionLevel, type ContributionCalendar } fro
 import { summariseContributions } from "@/lib/github-worklog";
 
 const levels = [
-  { fill: "fill-muted", swatch: "bg-muted" },
+  { fill: "fill-border/60", swatch: "bg-border/60" },
   { fill: "fill-primary/25", swatch: "bg-primary/25" },
   { fill: "fill-primary/45", swatch: "bg-primary/45" },
   { fill: "fill-primary/70", swatch: "bg-primary/70" },
@@ -46,7 +46,7 @@ export function GitHubContributionGraph({ calendar }: { calendar: ContributionCa
       <div className="mt-8 hidden sm:block" aria-hidden="true">
         <div className="relative h-6">
           {labels.map(({ month, offset }) => (
-            <span key={month} className="label absolute top-0" style={{ left: `${offset}%` }}>{monthLabel(month).split(" ")[0]}</span>
+            <span key={month} className="label absolute top-0 text-xs" style={{ left: `${offset}%` }}>{monthLabel(month).split(" ")[0]}</span>
           ))}
         </div>
         <svg viewBox={`0 0 ${weeks.length * pitch - (pitch - cell)} ${7 * pitch - (pitch - cell)}`} className="w-full" focusable="false">
@@ -57,6 +57,7 @@ export function GitHubContributionGraph({ calendar }: { calendar: ContributionCa
               y={new Date(`${day.date}T00:00:00Z`).getUTCDay() * pitch}
               width={cell}
               height={cell}
+              rx={3}
               className={levels[getContributionLevel(day.contributionCount)].fill}
             >
               <title>{`${formatGitHubDate(day.date)}: ${day.contributionCount} contribution${day.contributionCount === 1 ? "" : "s"}`}</title>
@@ -65,7 +66,7 @@ export function GitHubContributionGraph({ calendar }: { calendar: ContributionCa
         </svg>
         <p className="label mt-4 flex items-center justify-end gap-1.5">
           <span className="mr-1">Less</span>
-          {levels.map(({ swatch }) => <span key={swatch} className={`size-3.5 forced-color-adjust-none ${swatch}`} />)}
+          {levels.map(({ swatch }) => <span key={swatch} className={`size-3.5 rounded-[3px] forced-color-adjust-none ${swatch}`} />)}
           <span className="ml-1">More</span>
         </p>
       </div>
@@ -79,8 +80,8 @@ export function GitHubContributionGraph({ calendar }: { calendar: ContributionCa
                 <span>{monthLabel(row.month)}</span>
                 <span className="tabular-nums text-muted-foreground">{row.contributions.toLocaleString("en-AU")}</span>
               </div>
-              <div className="mt-1.5 h-2 bg-muted" aria-hidden="true">
-                <div className="h-full bg-primary forced-color-adjust-none" style={{ width: `${(row.contributions / maximumMonth) * 100}%` }} />
+              <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-border/70" aria-hidden="true">
+                <div className="h-full rounded-full bg-primary forced-color-adjust-none" style={{ width: `${(row.contributions / maximumMonth) * 100}%` }} />
               </div>
             </div>
           ))}

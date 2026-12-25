@@ -1,31 +1,23 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { profile } from "@/lib/data";
+import { Container } from "@/components/container";
+import { LinkButton } from "@/components/link-button";
 
-/** The Contact page already is the call to action, so it closes with the name instead. */
+/** The Contact page already is the call to action, so it goes without this one. */
 export function FooterCta() {
-  if (usePathname() === "/contact") {
-    return (
-      <div>
-        <p className="font-heading text-2xl font-bold tracking-tight">{profile.name}</p>
-        <p className="mt-1 text-muted-foreground">{profile.role}</p>
-      </div>
-    );
-  }
+  if (usePathname() === "/contact") return null;
 
   return (
-    <div>
-      <p className="eyebrow">Have a hard problem?</p>
-      <Link
-        href="/contact"
-        className="group mt-5 inline-flex max-w-full items-end gap-3 font-heading text-[clamp(2.75rem,7.5vw,6rem)] font-bold leading-[0.95] tracking-[-0.035em]"
-      >
-        Let’s build it
-        <ArrowUpRight className="mb-1 size-8 shrink-0 text-primary transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 sm:size-12" aria-hidden="true" />
-      </Link>
+    <div className="bg-secondary text-secondary-foreground">
+      <Container className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-11 sm:py-12">
+        <div>
+          <p className="section-title">Have a hard problem?</p>
+          <p className="mt-2 text-lg text-muted-foreground">Let’s build it.</p>
+        </div>
+        <LinkButton href="/contact" variant="dark" size="lg">Get in touch<ArrowUpRight aria-hidden="true" /></LinkButton>
+      </Container>
     </div>
   );
 }

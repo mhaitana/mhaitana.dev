@@ -73,7 +73,7 @@ export default async function GitHubPage() {
         <Container>
           <SectionHeading title="Featured public projects" />
           {featured.length ? (
-            <div className="mt-10 grid gap-5 lg:grid-cols-3">{featured.map((repo) => <ProjectCard key={repo.id} repo={repo} />)}</div>
+            <div className="mt-8 grid gap-(--gap) lg:grid-cols-3">{featured.map((repo) => <ProjectCard key={repo.id} repo={repo} />)}</div>
           ) : (
             <p className="mt-6 text-muted-foreground">
               {status === "unavailable" ? "The saved project details could not be loaded." : "No original public projects were included in this snapshot."}
@@ -83,19 +83,19 @@ export default async function GitHubPage() {
           {remaining.length > 0 && (
             <details className="disclosure mt-6">
               <summary>More public repositories ({remaining.length})<ChevronDown aria-hidden="true" /></summary>
-              <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{remaining.map((repo) => <ProjectCard key={repo.id} repo={repo} />)}</div>
+              <div className="mt-4 grid gap-(--gap) md:grid-cols-2 lg:grid-cols-3">{remaining.map((repo) => <ProjectCard key={repo.id} repo={repo} />)}</div>
             </details>
           )}
         </Container>
       </section>
 
-      <section className="section-space border-y border-border bg-card">
+      <section className="section-space border-y border-border">
         <Container>
           <h2 className="section-title">Contribution history</h2>
-          <div className="mt-4">
+          <div className="panel mt-8 p-5 sm:p-8">
             {contributionCalendar ? <GitHubContributionGraph calendar={contributionCalendar} /> : <p className="text-muted-foreground">Contribution history was not included in this snapshot.</p>}
           </div>
-          <p className="mt-6 border-t border-border pt-5 text-sm text-muted-foreground">
+          <p className="mt-5 text-sm text-muted-foreground">
             {status === "unavailable" ? "The saved GitHub data is temporarily unavailable." : <>
               Snapshot saved <time dateTime={savedAt}>{formatGitHubDate(savedAt)}</time>{status === "stale" ? ", so newer work won’t show here yet." : "."}
               {authenticated && " Totals include private work, but private projects are never named."}
@@ -129,7 +129,7 @@ export default async function GitHubPage() {
                   {languages.map(({ name, percentage }) => (
                     <li key={name}>
                       <div className="flex justify-between gap-3 text-sm"><span className="font-medium">{name}</span><span className="tabular-nums text-muted-foreground">{percentage}%</span></div>
-                      <div className="mt-1.5 h-2 bg-muted" aria-hidden="true"><div className="h-full bg-primary forced-color-adjust-none" style={{ width: `${percentage}%` }} /></div>
+                      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-border/70" aria-hidden="true"><div className="h-full rounded-full bg-primary forced-color-adjust-none" style={{ width: `${percentage}%` }} /></div>
                     </li>
                   ))}
                 </ul>

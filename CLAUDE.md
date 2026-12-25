@@ -23,10 +23,11 @@ npm test              # unit tests (Node's test runner)
 npm run test:e2e      # Playwright + Axe, needs a production server and Google Chrome
 npm run sync-github   # node scripts/fetch-github.mjs — regenerates lib/github-data.json
 npm run resume:pdf    # regenerates public/resume.pdf from /resume, needs a production server
+npm run brand:art     # redraws public/landscape.webp, the homepage illustration
 npm run brand:assets  # regenerates the icons and public/og.png, needs a production server
 ```
 
-The last two and the browser tests expect `npm run build && npm run start -- --hostname 127.0.0.1 --port 3100` (or `TEST_BASE_URL`).
+`resume:pdf`, `brand:assets` and the browser tests expect `npm run build && npm run start -- --hostname 127.0.0.1 --port 3100` (or `TEST_BASE_URL`).
 
 ## GitHub data flow (important)
 
@@ -49,12 +50,12 @@ Most page content is data-driven, not hardcoded in JSX:
 - **Projects page** → `lib/github-data.json` (generated, see above) + `lib/github.ts` / `lib/github-types.ts`.
 - **Contact links** → addresses in `profile`; `app/contact/page.tsx` and `components/footer.tsx` choose which to show.
 - **SEO metadata / OpenGraph / JSON-LD** → `lib/metadata.ts` (each page calls `pageMetadata`), `app/layout.tsx` (homepage and defaults), `components/structured-data.tsx`.
-- **Brand** → `design-system/matt-haitana-portfolio/MASTER.md` (the rules), `app/globals.css` (tokens and shared classes), `lib/brand.ts` (the MH mark; `app/icon.svg` holds a copy, so change both and run `npm run brand:assets`).
+- **Brand** → `design-system/matt-haitana-portfolio/MASTER.md` (the rules), `app/globals.css` (tokens and shared classes), `lib/brand.ts` (the M mark; `app/icon.svg` holds a copy, so change both and run `npm run brand:assets`). The look matches haitechlabs.com, with green in place of its blue.
 
 ## Architecture notes
 
 - **CSS layers**: keep custom CSS in `app/globals.css` inside `@layer base` or `@layer components`. Unlayered rules beat every Tailwind utility. When using `buttonVariants()` directly, wrap it in `cn()` or the outline button loses its border.
-- **Layout & theming**: `app/layout.tsx` mounts `Providers` (`next-themes`, `attribute="class"`, system default), `Navbar`, `Footer`, `SkipNav`, and Vercel `Analytics`. Fonts (`Archivo`, `Space_Grotesk`) come from `next/font/google` and are exposed as CSS variables. `suppressHydrationWarning` is intentional on `<html>`/`<body>` because `next-themes` toggles the class before hydration.
+- **Layout & theming**: `app/layout.tsx` mounts `Providers` (`next-themes`, `attribute="class"`, system default), `Navbar`, `Footer`, `SkipNav`, and Vercel `Analytics`. The font (`DM_Sans`) comes from `next/font/google` and is exposed as a CSS variable. `suppressHydrationWarning` is intentional on `<html>`/`<body>` because `next-themes` toggles the class before hydration.
 - **Routing**: App Router pages under `app/<route>/page.tsx`. Existing routes: `/`, `/about`, `/github` (called Projects on the site), `/contact`, `/resume`. `next.config.ts` redirects the removed `/labs` page to `/github`. `app/not-found.tsx`, `app/sitemap.ts`, `app/robots.ts` are generated.
 - **Path alias**: `@/*` → project root (so `@/components/...`, `@/lib/...`).
 - **Images**: `next.config.ts` allows `next/image` remote patterns only for `avatars.githubusercontent.com`. Add other hosts there if needed.

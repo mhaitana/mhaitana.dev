@@ -18,7 +18,7 @@ export default function ResumePage() {
   return (
     <>
       {/* The document below holds the page's h1, so this stays a plain label and its actions. */}
-      <section className="no-print grid-texture border-b border-border">
+      <section className="no-print border-b border-border">
         <Container className="flex max-w-4xl flex-wrap items-center justify-between gap-6 py-10">
           <p className="eyebrow">Résumé</p>
           <div className="flex flex-wrap gap-3">
@@ -32,7 +32,7 @@ export default function ResumePage() {
 
       <section className="resume-section py-8 sm:py-14">
         <Container className="max-w-4xl">
-          <article className="resume-document min-w-0 border border-border bg-card p-6 sm:p-12" aria-label="Matt Haitana résumé">
+          <article className="resume-document panel min-w-0 p-6 sm:p-12" aria-label="Matt Haitana résumé">
             <header className="resume-header border-b border-border pb-6">
               <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{profile.name}</h1>
               <p className="resume-role-line mt-2 text-lg font-medium">{profile.role}</p>

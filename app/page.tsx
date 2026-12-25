@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CodeXml } from "lucide-react";
 import { CareerTimeline } from "@/components/career-timeline";
 import { Container } from "@/components/container";
 import { LinkButton } from "@/components/link-button";
@@ -30,49 +30,41 @@ export default async function HomePage() {
     <>
       <StructuredData />
 
-      <section className="grid-texture border-b border-border">
-        <Container className="pt-12 sm:pt-16 lg:pt-20">
-          <p className="eyebrow">{profile.role}</p>
-          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end lg:gap-14">
-            <div className="@container">
-              <h1 className="display-type uppercase">
-                <span className="block">Matt</span>{" "}<span className="block text-primary">Haitana</span>
-              </h1>
-            </div>
-            <div className="border-l-2 border-primary pl-6 lg:mb-4">
-              <p className="text-2xl font-medium leading-snug tracking-tight">{profile.lead}</p>
-              <p className="mt-3 text-muted-foreground">Currently at {currentRole.company}.</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <LinkButton href="/resume" size="lg">View résumé</LinkButton>
-                <LinkButton href="/contact" size="lg" variant="outline">Get in touch</LinkButton>
-              </div>
-            </div>
-          </div>
-          <div className="mt-14 flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-border py-5 text-sm lg:mt-20">
-            <p><span className="text-muted-foreground">Core stack </span>{profile.stack.join(", ")}</p>
-            <p className="text-muted-foreground">{profile.location}</p>
+      <section className="hero border-b border-border">
+        <Container className="pt-11 md:py-14">
+          <p className="eyebrow"><CodeXml aria-hidden="true" />{profile.role}</p>
+          <h1 className="display-type mt-4">Matt Haitana<span className="text-primary">.</span></h1>
+          <p className="mt-5 max-w-[23em] text-[clamp(1.125rem,1.65vw,1.45rem)] leading-[1.45] tracking-[-0.025em] text-muted-foreground md:max-w-[min(38vw,29rem)]">{profile.lead}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <LinkButton href="/resume" size="lg">View résumé<ArrowRight aria-hidden="true" /></LinkButton>
+            <LinkButton href="/contact" size="lg" variant="outline">Get in touch</LinkButton>
           </div>
         </Container>
+        <div className="hero-art no-print" aria-hidden="true" />
       </section>
 
-      <section className="inverse-surface section-space">
+      <section className="section-space">
         <Container>
-          <SectionHeading title="Where I’ve worked" action={<MoreLink href="/about#experience">Full experience</MoreLink>} />
-          <div className="mt-10"><CareerTimeline experiences={experiences} /></div>
+          <SectionHeading
+            title="Where I’ve worked"
+            description={`Currently at ${currentRole.company} in ${profile.location}. Core stack: ${profile.stack.join(", ")}.`}
+            action={<MoreLink href="/about#experience">Full experience</MoreLink>}
+          />
+          <div className="mt-8"><CareerTimeline experiences={experiences} /></div>
         </Container>
       </section>
 
-      <section className="section-space border-b border-border bg-card">
+      <section className="section-space border-t border-border">
         <Container>
           <SectionHeading
             title="Selected work at Domain"
             description="The code is private, so these are short summaries of what I was responsible for."
             action={<MoreLink href="/about#experience-domain">More on this role</MoreLink>}
           />
-          <div className="mt-10 grid border-l border-t border-border lg:grid-cols-3 lg:grid-rows-[repeat(5,auto)]">
+          <div className="mt-8 grid gap-x-(--gap) gap-y-(--gap) lg:grid-cols-3 lg:grid-rows-[repeat(5,auto)] lg:gap-y-0">
             {selectedImpact.map((work) => (
-              <article key={work.id} className="border-b border-r border-border p-6 sm:p-8 lg:row-span-5 lg:grid lg:grid-rows-subgrid">
-                <h3 className="text-2xl font-bold leading-tight tracking-tight">{work.title}</h3>
+              <article key={work.id} className="panel p-6 sm:p-8 lg:row-span-5 lg:grid lg:grid-rows-subgrid">
+                <h3 className="text-2xl font-bold leading-tight tracking-tight sm:text-[1.7rem]">{work.title}</h3>
                 <p className="mt-4 font-medium">{work.outcome}</p>
                 <dl className="mt-6 grid gap-y-4 border-t border-border pt-6 text-sm lg:row-span-3 lg:grid-rows-subgrid">
                   <div><dt className="font-semibold">Problem</dt><dd className="text-muted-foreground">{work.problem}</dd></div>
@@ -86,14 +78,14 @@ export default async function HomePage() {
       </section>
 
       {projects.length > 0 && (
-        <section className="section-space">
+        <section className="section-space border-t border-border">
           <Container>
             <SectionHeading
               title="Public projects"
               description="Local-first AI and developer tools I build outside work."
               action={<MoreLink href="/github">All projects</MoreLink>}
             />
-            <div className="mt-10 grid gap-5 lg:grid-cols-3">
+            <div className="mt-8 grid gap-(--gap) lg:grid-cols-3">
               {projects.map((repo) => <ProjectCard key={repo.id} repo={repo} />)}
             </div>
           </Container>

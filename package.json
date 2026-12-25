@@ -12,6 +12,7 @@
     "test": "node --experimental-strip-types --test scripts/*.test.mjs tests/*.test.mjs",
     "test:e2e": "playwright test",
     "resume:pdf": "node scripts/generate-resume.mjs",
+    "brand:art": "node scripts/generate-hero-art.mjs",
     "brand:assets": "node scripts/generate-brand-assets.mjs"
   },
   "dependencies": {
