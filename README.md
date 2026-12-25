@@ -44,7 +44,7 @@ node scripts/fetch-github.mjs
 GITHUB_TOKEN=ghp_xxx node scripts/fetch-github.mjs
 ```
 
-This updates `lib/github-data.json`. Private repository names are never written to the file or shown on the site. To see private activity in the contribution graph, also enable **"Include private contributions on my profile"** in your GitHub profile settings.
+This updates `lib/github-data.json`. With a token, it covers private work in your own account and your organisations as counts only. Private repository names are never written to the file or shown on the site. To see private activity in the contribution graph, also enable **"Include private contributions on my profile"** in your GitHub profile settings.
 
 Copy `.env.example` to `.env` if you want to store the token locally during development.
 

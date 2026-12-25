@@ -55,6 +55,11 @@ export function readGitHubSnapshot(filePath: string, username: string): GitHubDa
       typeof event.type === "string" && typeof event.created_at === "string" &&
       typeof event.repo?.name === "string" && !privateNames.has(event.repo.name.toLowerCase()) &&
       !privateIds.has(event.repo.id));
+    // Copy only the three known fields, so nothing that names a private repository gets through.
+    data.privateActivity = (Array.isArray(data.privateActivity) ? data.privateActivity : [])
+      .filter((row) => row && typeof row.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(row.date) &&
+        typeof row.type === "string" && Number.isInteger(row.count) && row.count > 0)
+      .map(({ date, type, count }) => ({ date, type, count }));
     data.languageStats = data.languageStats.filter((language) => language &&
       typeof language.name === "string" && Number.isFinite(language.percentage));
     data.contributionCalendar = data.contributionCalendar &&

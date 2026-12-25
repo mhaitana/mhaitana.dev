@@ -1,13 +1,15 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { readGitHubSnapshot } from "../../lib/github-snapshot";
-import { selectFeaturedRepos, summariseActivity, summariseContributions } from "../../lib/github-worklog";
+import {
+  mergeActivity, selectFeaturedRepos, summariseActivity, summariseContributions, summarisePrivateActivity,
+} from "../../lib/github-worklog";
 
 // The saved data changes every week, so expectations come from it, not from fixed names or dates.
 const saved = readGitHubSnapshot(path.join(process.cwd(), "lib", "github-data.json"), "mhaitana");
 const featured = selectFeaturedRepos(saved.repos).slice(0, 3);
 const others = saved.repos.filter((repo) => !featured.includes(repo));
-const activity = summariseActivity(saved.events);
+const activity = mergeActivity(summariseActivity(saved.events), summarisePrivateActivity(saved.privateActivity ?? [])).slice(0, 20);
 const months = summariseContributions(saved.contributionCalendar ?? { totalContributions: 0, weeks: [] });
 
 test("Projects puts original tools first and reveals additional repositories by keyboard", async ({ page }) => {
@@ -31,7 +33,7 @@ test("Projects groups repeated events and makes earlier activity optional", asyn
   await page.goto("/github");
   const earlier = page.locator("main summary").filter({ hasText: "View earlier activity" });
   const disclosure = earlier.locator("..");
-  const activitySection = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recent public work" }) });
+  const activitySection = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recent work" }) });
   await expect(activitySection.locator("ol").first().locator("li")).toHaveCount(4);
   await expect(disclosure.locator("ol li")).toHaveCount(activity.length - 4);
   await expect(disclosure.locator("ol")).toBeHidden();
@@ -39,6 +41,15 @@ test("Projects groups repeated events and makes earlier activity optional", asyn
   await page.keyboard.press("Space");
   await expect(disclosure.locator("ol")).toBeVisible();
   await expect(earlier).toBeFocused();
+});
+
+test("Private work is counted without a name or a link", async ({ page }) => {
+  test.skip(!activity.some((row) => !("repo" in row)), "The saved data has no private activity");
+  await page.goto("/github");
+  const rows = page.locator("main ol li").filter({ hasText: "Private repositories" });
+  await expect(rows).toHaveCount(activity.filter((row) => !("repo" in row)).length);
+  await expect(rows.getByRole("link", { includeHidden: true })).toHaveCount(0);
+  await expect(page.getByText("Private repositories are counted but not named.")).toBeVisible();
 });
 
 test("Contribution history offers a mobile summary and one keyboard-accessible table", async ({ page }) => {

@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, Github } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Github, Lock } from "lucide-react";
 import { Container } from "@/components/container";
 import { GitHubContributionGraph } from "@/components/github-contribution-graph";
 import { LinkButton } from "@/components/link-button";
@@ -8,7 +8,8 @@ import { SectionHeading } from "@/components/section-heading";
 import { TechnologyBadge } from "@/components/technology-badge";
 import { describeEventType, formatGitHubDate, getGitHubData } from "@/lib/github";
 import {
-  getSnapshotStatus, selectFeaturedRepos, summariseActivity, summariseLanguages, technologyName, type ActivitySummary,
+  getSnapshotStatus, mergeActivity, selectFeaturedRepos, summariseActivity, summariseLanguages, summarisePrivateActivity,
+  technologyName, type ActivitySummary, type PrivateActivityDay,
 } from "@/lib/github-worklog";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -28,17 +29,33 @@ function describeActivity({ type, count, action }: ActivitySummary) {
   return action ? `${summary}, ${action}` : summary;
 }
 
-function ActivityList({ groups, username }: { groups: ActivitySummary[]; username: string }) {
+function describePrivateDay({ pushes, pullRequests, other }: PrivateActivityDay) {
+  const count = (total: number, one: string, many: string) => (total ? [`${total}\u00a0${total === 1 ? one : many}`] : []);
+  return [
+    ...count(pushes, "code push", "code pushes"),
+    ...count(pullRequests, "pull request update", "pull request updates"),
+    ...count(other, "other update", "other updates"),
+  ].join(", ");
+}
+
+function ActivityList({ groups, username }: { groups: (ActivitySummary | PrivateActivityDay)[]; username: string }) {
   return (
     <ol>
       {groups.map((group) => (
-        <li key={group.id} className="flex flex-wrap items-baseline justify-between gap-x-5 border-t border-border py-4">
-          <div className="min-w-0">
-            <a href={`https://github.com/${group.repo}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center gap-1 break-all font-semibold underline-offset-4 hover:text-primary hover:underline">
-              {group.repo.replace(`${username}/`, "")}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
-            </a>
-            <p className="text-sm text-muted-foreground">{describeActivity(group)}</p>
-          </div>
+        <li key={"repo" in group ? group.id : `private-${group.date}`} className="flex flex-wrap items-baseline justify-between gap-x-5 border-t border-border py-4">
+          {"repo" in group ? (
+            <div className="min-w-0">
+              <a href={`https://github.com/${group.repo}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center gap-1 break-all font-semibold underline-offset-4 hover:text-primary hover:underline">
+                {group.repo.replace(`${username}/`, "")}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+              </a>
+              <p className="text-sm text-muted-foreground">{describeActivity(group)}</p>
+            </div>
+          ) : (
+            <div className="min-w-0 flex-1">
+              <p className="inline-flex min-h-6 items-center gap-1.5 font-semibold">Private repositories<Lock className="size-3.5 shrink-0" aria-hidden="true" /></p>
+              <p className="text-sm text-muted-foreground">{describePrivateDay(group)}</p>
+            </div>
+          )}
           <time dateTime={group.date} className="shrink-0 text-sm text-muted-foreground">{formatGitHubDate(group.date)}</time>
         </li>
       ))}
@@ -47,12 +64,13 @@ function ActivityList({ groups, username }: { groups: ActivitySummary[]; usernam
 }
 
 export default async function GitHubPage() {
-  const { repos, events, languageStats, detectedTechnologies, contributionCalendar, authenticated, fetched_at: savedAt, profile, username } = await getGitHubData();
+  const { repos, events, privateActivity = [], organisationCount = 0, languageStats, detectedTechnologies, contributionCalendar, authenticated, fetched_at: savedAt, profile, username } = await getGitHubData();
   const status = getSnapshotStatus(savedAt);
   const featured = selectFeaturedRepos(repos).slice(0, 3);
   const featuredIds = new Set(featured.map((repo) => repo.id));
   const remaining = repos.filter((repo) => !repo.private && !featuredIds.has(repo.id));
-  const activity = summariseActivity(events);
+  // About a month of private work can be 30 rows on its own, so the list stops at 20.
+  const activity = mergeActivity(summariseActivity(events), summarisePrivateActivity(privateActivity)).slice(0, 20);
   const languages = summariseLanguages(languageStats);
   const technologies = Object.values(detectedTechnologies ?? {}).flat().sort((a, b) => b.count - a.count).slice(0, 8);
 
@@ -108,9 +126,10 @@ export default async function GitHubPage() {
       <section className="section-space">
         <Container className="grid gap-14 lg:grid-cols-2 lg:gap-20">
           <div className="min-w-0">
-            <h2 className="section-title">Recent public work</h2>
+            <h2 className="section-title">Recent work</h2>
+            {privateActivity.length > 0 && <p className="mt-3 text-muted-foreground">Private repositories are counted but not named.</p>}
             <div className="mt-8">
-              {activity.length ? <ActivityList groups={activity.slice(0, 4)} username={username} /> : <p className="text-muted-foreground">No public activity was recorded in this snapshot.</p>}
+              {activity.length ? <ActivityList groups={activity.slice(0, 4)} username={username} /> : <p className="text-muted-foreground">No activity was recorded in this snapshot.</p>}
               {activity.length > 4 && (
                 <details className="disclosure border-t border-border pt-2">
                   <summary>View earlier activity ({activity.length - 4})<ChevronDown aria-hidden="true" /></summary>
@@ -124,7 +143,7 @@ export default async function GitHubPage() {
             {languages.length > 0 && (
               <div>
                 <h2 className="section-title">Languages</h2>
-                <p className="mt-3 text-muted-foreground">Share of code by size across my {authenticated ? "public and private" : "public"} repositories.</p>
+                <p className="mt-3 text-muted-foreground">Share of code by size across my {authenticated ? "public and private" : "public"} repositories{organisationCount > 0 && `, including ${organisationCount} organisation${organisationCount === 1 ? "" : "s"}`}.</p>
                 <ul className="mt-6 space-y-4">
                   {languages.map(({ name, percentage }) => (
                     <li key={name}>

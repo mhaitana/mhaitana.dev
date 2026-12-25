@@ -4,7 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  getSnapshotStatus, selectFeaturedRepos, summariseActivity, summariseContributions, summariseLanguages, technologyName,
+  getSnapshotStatus, mergeActivity, selectFeaturedRepos, summariseActivity, summariseContributions, summariseLanguages,
+  summarisePrivateActivity, technologyName,
 } from "../lib/github-worklog.ts";
 import { readGitHubSnapshot } from "../lib/github-snapshot.ts";
 
@@ -62,6 +63,23 @@ test("activity groups repeated public events by repository, type and day without
   assert.equal(JSON.stringify(groups).includes("private-project"), false);
 });
 
+test("private work becomes one unnamed row a day, listed after public work from the same day", () => {
+  const days = summarisePrivateActivity([
+    { date: "2026-07-10", type: "PushEvent", count: 2 },
+    { date: "2026-07-11", type: "PushEvent", count: 5 },
+    { date: "2026-07-11", type: "PullRequestEvent", count: 1 },
+    { date: "2026-07-11", type: "PullRequestReviewEvent", count: 2 },
+    { date: "2026-07-11", type: "CreateEvent", count: 4 },
+  ]);
+  assert.deepEqual(days, [
+    { date: "2026-07-11", pushes: 5, pullRequests: 3, other: 4 },
+    { date: "2026-07-10", pushes: 2, pullRequests: 0, other: 0 },
+  ]);
+  const merged = mergeActivity(summariseActivity(snapshot.events), days);
+  assert.deepEqual(merged.map((row) => [row.date, "repo" in row]), [["2026-07-11", true], ["2026-07-11", false], ["2026-07-10", false]]);
+  assert.deepEqual(summarisePrivateActivity([]), []);
+});
+
 test("monthly summary correctly separates year boundaries and counts active days", () => {
   const rows = summariseContributions({ totalContributions: 10, weeks: [{ contributionDays: [
     { date: "2025-12-31", contributionCount: 3, color: "" },
@@ -113,9 +131,11 @@ test("a saved snapshot stays available offline and strips explicitly private ent
     fs.writeFileSync(file, JSON.stringify({ ...snapshot,
       repos: [...snapshot.repos, { ...snapshot.repos[0], id: 999, private: true, name: "private-name", full_name: "owner/private-name" }],
       events: [...snapshot.events, { ...snapshot.events[0], public: false, repo: { ...snapshot.events[0].repo, id: 999, name: "owner/private-name" } }],
+      privateActivity: [{ date: "2026-07-11", type: "PushEvent", count: 3, repo: "owner/private-name" }, { date: "private-name", type: "PushEvent", count: 1 }, null],
     }));
     const data = readGitHubSnapshot(file, "mhaitana");
     assert.equal(data.fetched_at, savedAt);
+    assert.deepEqual(data.privateActivity, [{ date: "2026-07-11", type: "PushEvent", count: 3 }]);
     assert.equal(data.repos.length, snapshot.repos.length);
     assert.equal(data.events.length, snapshot.events.length);
     assert.equal(JSON.stringify(data).includes("private-name"), false);
@@ -178,7 +198,14 @@ test("the saved GitHub data is complete and holds nothing private", () => {
   const data = readGitHubSnapshot(file, "mhaitana");
   assert.equal(data.fetched_at, saved.fetched_at);
   assert.equal(saved.repos.some((repo) => repo.private), false);
+  assert.equal(saved.repos.every((repo) => repo.full_name.startsWith("mhaitana/")), true);
   assert.equal(saved.events.some((event) => event.public !== true), false);
+  for (const row of saved.privateActivity ?? []) {
+    assert.deepEqual(Object.keys(row), ["date", "type", "count"]);
+    assert.match(row.date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(row.type, /^[A-Za-z]+Event$/);
+    assert.ok(Number.isInteger(row.count) && row.count > 0);
+  }
   assert.ok(data.repos.length > 0, "No public repositories were saved");
   assert.equal(data.repos.length, saved.repos.length);
   assert.ok(data.contributionCalendar, "The contribution calendar is missing or malformed");

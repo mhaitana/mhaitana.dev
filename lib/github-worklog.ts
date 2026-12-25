@@ -1,6 +1,8 @@
-import type { ActivitySummary, ContributionCalendar, ContributionMonth, GitHubEvent, GitHubRepo, LanguageStat } from "./github-types";
+import type {
+  ActivitySummary, ContributionCalendar, ContributionMonth, GitHubEvent, GitHubRepo, LanguageStat, PrivateActivityCount, PrivateActivityDay,
+} from "./github-types";
 
-export type { ActivitySummary, ContributionMonth } from "./github-types";
+export type { ActivitySummary, ContributionMonth, PrivateActivityDay } from "./github-types";
 
 // Editorial descriptions are grounded in the committed public repository metadata.
 // An API timestamp alone does not establish a release or active maintenance.
@@ -58,6 +60,24 @@ export function summariseActivity(events: GitHubEvent[]): ActivitySummary[] {
     }
   }
   return [...groups.values()].sort((a, b) => b.latestAt.localeCompare(a.latestAt));
+}
+
+/** One row a day for all private repositories together, newest first. */
+export function summarisePrivateActivity(counts: PrivateActivityCount[]): PrivateActivityDay[] {
+  const days = new Map<string, PrivateActivityDay>();
+  for (const { date, type, count } of counts) {
+    const day = days.get(date) ?? { date, pushes: 0, pullRequests: 0, other: 0 };
+    if (type === "PushEvent") day.pushes += count;
+    else if (type.startsWith("PullRequest")) day.pullRequests += count;
+    else day.other += count;
+    days.set(date, day);
+  }
+  return [...days.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Public and private work in one list, newest day first and public work first within a day. */
+export function mergeActivity(publicWork: ActivitySummary[], privateWork: PrivateActivityDay[]): (ActivitySummary | PrivateActivityDay)[] {
+  return [...publicWork, ...privateWork].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function summariseContributions(calendar: ContributionCalendar): ContributionMonth[] {
