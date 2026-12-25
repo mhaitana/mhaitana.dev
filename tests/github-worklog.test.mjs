@@ -8,7 +8,29 @@ import {
 } from "../lib/github-worklog.ts";
 import { readGitHubSnapshot } from "../lib/github-snapshot.ts";
 
-const snapshot = JSON.parse(fs.readFileSync(new URL("../lib/github-data.json", import.meta.url), "utf8"));
+// Sample data, so these tests don't change with each weekly sync. The saved data
+// itself is checked by the last test in this file.
+const savedAt = "2026-07-11T11:53:04.313Z";
+const repo = (id, name, fork = false, pushed_at = "2026-07-01T00:00:00Z") => ({
+  id, name, fork, pushed_at, full_name: `mhaitana/${name}`, html_url: `https://github.com/mhaitana/${name}`,
+  private: false, description: null, language: "TypeScript",
+});
+const snapshot = {
+  fetched_at: savedAt,
+  username: "mhaitana",
+  authenticated: true,
+  profile: { login: "mhaitana", html_url: "https://github.com/mhaitana" },
+  repos: [
+    repo(1, "sample-fork", true, "2026-07-11T00:00:00Z"), repo(2, "docker-llm-stack"),
+    repo(3, "agentlens"), repo(4, "agent-usage"),
+  ],
+  events: [{
+    id: "1", type: "PushEvent", public: true, created_at: "2026-07-11T08:00:00Z", payload: {},
+    repo: { id: 3, name: "mhaitana/agentlens", url: "https://api.github.com/repos/mhaitana/agentlens" },
+  }],
+  languageStats: [{ name: "TypeScript", bytes: 100, percentage: 100 }],
+  contributionCalendar: { totalContributions: 3, weeks: [{ contributionDays: [{ date: "2026-07-11", contributionCount: 3, color: "" }] }] },
+};
 
 test("snapshot freshness distinguishes old, missing and current data without inventing a sync date", () => {
   const now = new Date("2026-09-05T00:00:00Z");
@@ -60,8 +82,6 @@ test("languages under one per cent fold into Other so the bars still total 100",
   );
   assert.deepEqual(summariseLanguages([{ name: "Python", percentage: 100 }]), [{ name: "Python", percentage: 100 }]);
   assert.deepEqual(summariseLanguages([]), []);
-  const total = summariseLanguages(snapshot.languageStats).reduce((sum, language) => sum + language.percentage, 0);
-  assert.ok(Math.abs(total - 100) < 0.2, `Total ${total}`);
 });
 
 test("package-style technology names are shown the way people write them", () => {
@@ -95,7 +115,7 @@ test("a saved snapshot stays available offline and strips explicitly private ent
       events: [...snapshot.events, { ...snapshot.events[0], public: false, repo: { ...snapshot.events[0].repo, id: 999, name: "owner/private-name" } }],
     }));
     const data = readGitHubSnapshot(file, "mhaitana");
-    assert.equal(data.fetched_at, "2026-07-11T11:53:04.313Z");
+    assert.equal(data.fetched_at, savedAt);
     assert.equal(data.repos.length, snapshot.repos.length);
     assert.equal(data.events.length, snapshot.events.length);
     assert.equal(JSON.stringify(data).includes("private-name"), false);
@@ -110,7 +130,7 @@ test("a successful empty sync is distinct from an unreadable snapshot", () => {
   try {
     fs.writeFileSync(file, JSON.stringify({ ...snapshot, repos: [], events: [], languageStats: [], contributionCalendar: null }));
     const data = readGitHubSnapshot(file, "mhaitana");
-    assert.equal(data.fetched_at, "2026-07-11T11:53:04.313Z");
+    assert.equal(data.fetched_at, savedAt);
     assert.deepEqual(data.repos, []);
     assert.deepEqual(data.events, []);
     assert.equal(data.contributionCalendar, null);
@@ -149,4 +169,22 @@ test("a malformed optional calendar leaves the valid public projects available",
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
+});
+
+// The weekly sync runs this before it commits, so it must hold for any valid data.
+test("the saved GitHub data is complete and holds nothing private", () => {
+  const file = new URL("../lib/github-data.json", import.meta.url);
+  const saved = JSON.parse(fs.readFileSync(file, "utf8"));
+  const data = readGitHubSnapshot(file, "mhaitana");
+  assert.equal(data.fetched_at, saved.fetched_at);
+  assert.equal(saved.repos.some((repo) => repo.private), false);
+  assert.equal(saved.events.some((event) => event.public !== true), false);
+  assert.ok(data.repos.length > 0, "No public repositories were saved");
+  assert.equal(data.repos.length, saved.repos.length);
+  assert.ok(data.contributionCalendar, "The contribution calendar is missing or malformed");
+  const months = summariseContributions(data.contributionCalendar);
+  assert.ok(months.length >= 12, `Only ${months.length} months were saved`);
+  assert.equal(months.reduce((total, month) => total + month.contributions, 0), data.contributionCalendar.totalContributions);
+  const total = summariseLanguages(data.languageStats).reduce((sum, language) => sum + language.percentage, 0);
+  assert.ok(Math.abs(total - 100) < 0.2, `Languages add up to ${total}%`);
 });

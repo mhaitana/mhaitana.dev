@@ -37,10 +37,15 @@ if (token) {
   graphqlHeaders.Authorization = `Bearer ${token}`;
 }
 
+// The weekly workflow's logs are public, so errors must never name a repository.
+function withoutRepoName(url) {
+  return url.replace(/(\/repos\/[^/]+\/)[^/?]+/, "$1[repo]");
+}
+
 async function restJson(url) {
   const res = await fetch(url, { headers: restHeaders });
   if (!res.ok) {
-    throw new Error(`GitHub REST error: ${res.status} ${res.statusText} for ${url}`);
+    throw new Error(`GitHub REST error: ${res.status} ${res.statusText} for ${withoutRepoName(url)}`);
   }
   return res.json();
 }
@@ -583,6 +588,9 @@ async function main() {
 
   // --- Contribution calendar ---
   const contributionCalendar = await fetchContributionCalendar();
+  if (isAuthenticated && !contributionCalendar) {
+    throw new Error("GitHub returned no contribution calendar, so the saved data was left as it was.");
+  }
 
   const sortedTools = detectedTools
     .filter((t) => t.category !== "Other" || t.repos > 0)
@@ -604,7 +612,7 @@ async function main() {
   fs.writeFileSync(OUT_PATH, JSON.stringify(output, null, 2));
   console.log(`Wrote ${OUT_PATH}`);
   console.log(`Public repos displayed: ${publicRepos.length}`);
-  console.log(`Repos used for language aggregate: ${allRepos.length}`);
+  console.log(`Language totals include private repos: ${allRepos.some((repo) => repo.private) ? "yes" : "no"}`);
   console.log(`Public events: ${events.length}`);
   console.log(`Detected technologies: ${sortedTools.length}`);
   console.log(

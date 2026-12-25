@@ -31,10 +31,11 @@ npm run brand:assets  # regenerates the icons and public/og.png, needs a product
 
 ## GitHub data flow (important)
 
-The Projects page (`/github`) is **not** fetched from GitHub at request time. Run `npm run sync-github` to pull GitHub REST + GraphQL data into the **committed** `lib/github-data.json`, then review and deploy that snapshot. `lib/github.ts` caches the local file read for six hours; `lib/github-snapshot.ts` validates it and provides a stable empty fallback if the file is missing or malformed. The page revalidates its freshness label every six hours and marks snapshots older than 30 days as stale. Revalidation does not synchronise new GitHub data. Failed or rate-limited syncs leave the previous snapshot untouched.
+The Projects page (`/github`) is **not** fetched from GitHub at request time. `npm run sync-github` pulls GitHub REST + GraphQL data into the **committed** `lib/github-data.json`. `.github/workflows/sync-github.yml` runs it weekly and commits the result to `main` (setup in `Deployment.md`). `lib/github.ts` reads that file without caching, because a cached read outlives a deploy and hides new data; `lib/github-snapshot.ts` validates it and provides a stable empty fallback if the file is missing or malformed. The page revalidates its freshness label every six hours and marks snapshots older than 30 days as stale. Revalidation does not synchronise new GitHub data. Failed or rate-limited syncs leave the previous snapshot untouched.
 
 - Without `GITHUB_TOKEN`: public repos/events/languages only, no contribution graph.
-- With `GITHUB_TOKEN` (scopes `repo`, `read:user`): private contributions included in language aggregates and the contribution calendar. **Private repo names are never written to the JSON or shown on the site** — preserve this when editing the script.
+- With `GITHUB_TOKEN` (scopes `repo`, `read:user`): private contributions included in language aggregates and the contribution calendar. **Private repo names are never written to the JSON or shown on the site** — preserve this when editing the script. The workflow's logs are public, so never print them either.
+- The data changes weekly, so tests must not expect particular saved repositories, dates or totals.
 - `GITHUB_USERNAME` (default `mhaitana`) overrides the target account.
 - The script loads `.env` via `process.loadEnvFile`; copy `.env.example` → `.env` for local tokens (`.env` is gitignored, `.env.example` is committed).
 - Technology detection runs against public repository manifests (including forks); language aggregates and contribution totals may include private work. The script owns technology categorisation.

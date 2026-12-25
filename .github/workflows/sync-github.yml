@@ -1,0 +1,51 @@
+name: Sync GitHub data
+
+# Refreshes lib/github-data.json once a week and commits it to main, which
+# redeploys the site. Needs a repository secret named SYNC_GITHUB_TOKEN: see
+# "Weekly sync" in Deployment.md. This repository is public, so its logs are too.
+
+on:
+  schedule:
+    # Sunday 19:17 UTC, which is early Monday morning in Melbourne.
+    - cron: "17 19 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-github-data
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Fetch the latest GitHub data
+        env:
+          GITHUB_TOKEN: ${{ secrets.SYNC_GITHUB_TOKEN }}
+        run: |
+          if [ -z "$GITHUB_TOKEN" ]; then
+            echo "::error::Add a repository secret named SYNC_GITHUB_TOKEN. Syncing without it would remove the contribution graph."
+            exit 1
+          fi
+          npm run sync-github
+
+      - name: Check the new data
+        run: npm test
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lib/github-data.json
+          git commit -m "Update GitHub data"
+          git push

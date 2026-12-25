@@ -1,28 +1,39 @@
+import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { readGitHubSnapshot } from "../../lib/github-snapshot";
+import { selectFeaturedRepos, summariseActivity, summariseContributions } from "../../lib/github-worklog";
+
+// The saved data changes every week, so expectations come from it, not from fixed names or dates.
+const saved = readGitHubSnapshot(path.join(process.cwd(), "lib", "github-data.json"), "mhaitana");
+const featured = selectFeaturedRepos(saved.repos).slice(0, 3);
+const others = saved.repos.filter((repo) => !featured.includes(repo));
+const activity = summariseActivity(saved.events);
+const months = summariseContributions(saved.contributionCalendar ?? { totalContributions: 0, weeks: [] });
 
 test("Projects puts original tools first and reveals additional repositories by keyboard", async ({ page }) => {
+  test.skip(!featured.length || !others.length, "The saved data has no additional repositories");
   await page.goto("/github");
   const main = page.getByRole("main");
-  await expect(main.locator("article:visible")).toHaveCount(3);
-  await expect(main.locator("article:visible").first().getByRole("heading")).toHaveText("agentlens");
+  await expect(main.locator("article:visible").getByRole("heading")).toHaveText(featured.map((repo) => repo.name));
   const summary = main.locator("summary").filter({ hasText: "More public repositories" });
   const disclosure = summary.locator("..");
   await summary.focus();
   await page.keyboard.press("Enter");
   await expect(disclosure).toHaveAttribute("open", "");
-  await expect(disclosure.getByRole("link", { name: "headroom on GitHub", exact: true })).toBeVisible();
+  await expect(disclosure.getByRole("link", { name: `${others[0].name} on GitHub`, exact: true })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(disclosure).not.toHaveAttribute("open", "");
   await expect(summary).toBeFocused();
 });
 
 test("Projects groups repeated events and makes earlier activity optional", async ({ page }) => {
+  test.skip(activity.length <= 4, "The saved data has no earlier activity");
   await page.goto("/github");
   const earlier = page.locator("main summary").filter({ hasText: "View earlier activity" });
   const disclosure = earlier.locator("..");
   const activitySection = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recent public work" }) });
   await expect(activitySection.locator("ol").first().locator("li")).toHaveCount(4);
-  await expect(activitySection.locator("ol").first()).toContainText(/\d+ code pushes/);
+  await expect(disclosure.locator("ol li")).toHaveCount(activity.length - 4);
   await expect(disclosure.locator("ol")).toBeHidden();
   await earlier.focus();
   await page.keyboard.press("Space");
@@ -43,7 +54,8 @@ test("Contribution history offers a mobile summary and one keyboard-accessible t
   await expect(figure.getByRole("table")).toBeVisible();
   await expect(figure.getByRole("columnheader", { name: "Month", exact: true })).toBeVisible();
   await expect(figure.getByRole("columnheader", { name: "Active days", exact: true })).toBeVisible();
-  await expect(figure.getByRole("rowheader", { name: /^Jul(?:y)? 2026$/ })).toBeVisible();
+  await expect(figure.getByRole("rowheader")).toHaveCount(months.length);
+  await expect(figure.getByRole("rowheader").last()).toContainText(months[months.length - 1].month.slice(0, 4));
   await page.keyboard.press("Tab");
   await expect(summary).not.toBeFocused();
 

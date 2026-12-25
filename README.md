@@ -34,6 +34,8 @@ npm run dev
 
 ## GitHub dashboard refresh
 
+A GitHub Action refreshes this data every week and commits it to `main`. It needs a repository secret, `SYNC_GITHUB_TOKEN`: see [Deployment.md](Deployment.md#weekly-sync). To refresh it by hand:
+
 ```bash
 # Public data only
 node scripts/fetch-github.mjs
@@ -96,4 +98,4 @@ After updating `lib/data.ts`, regenerate `public/resume.pdf` with `npm run resum
 
 After changing the M mark, the homepage name or the illustration, run `npm run brand:assets` against the same server. It regenerates the favicon, app icons and `public/og.png`, the image shown when a link to the site is shared.
 
-The Projects page reads the committed GitHub snapshot only; `npm run sync-github` refreshes it. A stale label is intentional until a new snapshot is committed and deployed.
+The Projects page reads the committed GitHub snapshot only. The weekly sync or `npm run sync-github` refreshes it. If the page says newer work won't show yet, the snapshot is over 30 days old, so check the weekly sync.

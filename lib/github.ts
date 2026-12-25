@@ -1,4 +1,3 @@
-import { unstable_cache } from "next/cache";
 import path from "node:path";
 import { readGitHubSnapshot } from "./github-snapshot";
 import type { GitHubData } from "./github-types";
@@ -9,14 +8,10 @@ const USERNAME = process.env.GITHUB_USERNAME || "mhaitana";
 
 // The committed snapshot is refreshed only by npm run sync-github. Rendering
 // stays independent of API credentials, GitHub availability and rate limits.
-const getCachedGitHubData = unstable_cache(
-  async () => readGitHubSnapshot(path.join(process.cwd(), "lib", "github-data.json"), USERNAME),
-  ["github-snapshot", USERNAME],
-  { revalidate: 21600, tags: ["github"] }
-);
-
+// Don't cache this read: Vercel keeps the data cache between builds, so a new
+// snapshot would deploy with the old one still showing. The pages are static.
 export async function getGitHubData(): Promise<GitHubData> {
-  return getCachedGitHubData();
+  return readGitHubSnapshot(path.join(process.cwd(), "lib", "github-data.json"), USERNAME);
 }
 
 export function formatGitHubDate(date: string): string {
