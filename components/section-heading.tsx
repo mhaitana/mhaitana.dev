@@ -1,31 +1,20 @@
 import { cn } from "@/lib/utils";
 
 interface SectionHeadingProps {
-  eyebrow?: string;
   title: string;
   description?: string;
+  action?: React.ReactNode;
   className?: string;
 }
 
-export function SectionHeading({
-  eyebrow,
-  title,
-  description,
-  className,
-}: SectionHeadingProps) {
+export function SectionHeading({ title, description, action, className }: SectionHeadingProps) {
   return (
-    <div className={cn("max-w-3xl", className)}>
-      {eyebrow && (
-        <p className="eyebrow">
-          {eyebrow}
-        </p>
-      )}
-      <h2 className="mt-4 text-[clamp(2rem,3.8vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.05em] text-foreground">
-        {title}
-      </h2>
-      {description && (
-        <p className="mt-4 max-w-[68ch] text-base leading-relaxed text-muted-foreground sm:text-lg">{description}</p>
-      )}
+    <div className={cn("flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-10", className)}>
+      <div className="min-w-0">
+        <h2 className="section-title">{title}</h2>
+        {description && <p className="mt-3 max-w-[62ch] leading-relaxed text-muted-foreground">{description}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }

@@ -1,13 +1,16 @@
-import { getContributionLevel, type ContributionCalendar } from "@/lib/github-types";
+import { ChevronDown } from "lucide-react";
+import { formatGitHubDate, getContributionLevel, type ContributionCalendar } from "@/lib/github";
 import { summariseContributions } from "@/lib/github-worklog";
-import { cn } from "@/lib/utils";
 
-interface GitHubContributionGraphProps {
-  calendar: ContributionCalendar;
-  className?: string;
-}
-
-const fills = ["fill-muted", "fill-primary/25", "fill-primary/45", "fill-primary/70", "fill-primary"];
+const levels = [
+  { fill: "fill-muted", swatch: "bg-muted" },
+  { fill: "fill-primary/25", swatch: "bg-primary/25" },
+  { fill: "fill-primary/45", swatch: "bg-primary/45" },
+  { fill: "fill-primary/70", swatch: "bg-primary/70" },
+  { fill: "fill-primary", swatch: "bg-primary" },
+];
+const pitch = 15;
+const cell = 12;
 
 function monthLabel(month: string) {
   return new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-AU", {
@@ -15,89 +18,89 @@ function monthLabel(month: string) {
   });
 }
 
-export function GitHubContributionGraph({ calendar, className }: GitHubContributionGraphProps) {
+export function GitHubContributionGraph({ calendar }: { calendar: ContributionCalendar }) {
+  const { weeks } = calendar;
   const months = summariseContributions(calendar);
-  const days = calendar.weeks.flatMap((week) => week.contributionDays);
-  const activeDays = days.filter((day) => day.contributionCount > 0).length;
+  const activeDays = months.reduce((total, month) => total + month.activeDays, 0);
   const maximumMonth = Math.max(1, ...months.map((month) => month.contributions));
-  const recentMonths = months.slice(-6);
-  let lastMonth = "";
 
-  if (!days.length) {
-    return <p className="text-sm text-muted-foreground">No contribution history was included in this snapshot.</p>;
+  if (!months.length) {
+    return <p className="text-muted-foreground">No contribution history was included in this snapshot.</p>;
   }
 
+  // Label the week each month starts in, unless too little of the chart is left to fit the text.
+  const labels = months.flatMap(({ month }) => {
+    const week = weeks.findIndex(({ contributionDays }) => contributionDays[0]?.date.startsWith(month));
+    return week === -1 || week > weeks.length - 3 ? [] : [{ month, offset: (week / weeks.length) * 100 }];
+  });
+
   return (
-    <figure className={cn("min-w-0", className)}>
-      <figcaption className="text-sm leading-relaxed text-muted-foreground">
+    <figure className="min-w-0">
+      <figcaption className="text-muted-foreground">
         <span className="font-semibold text-foreground">{calendar.totalContributions.toLocaleString("en-AU")} contributions</span>
-        {" "}across {activeDays} active days in the recorded period, {monthLabel(months[0].month)}–{monthLabel(months[months.length - 1].month)}.
+        {" "}on {activeDays} active days, {monthLabel(months[0].month)} to {monthLabel(months[months.length - 1].month)}.
       </figcaption>
 
-      {/* The visual is decorative. One optional monthly table gives access to
-          the data without adding hundreds of focus stops or verbose cells. */}
-      <div className="mt-5 hidden sm:block" aria-hidden="true">
-        <svg viewBox={`0 0 ${calendar.weeks.length * 16} 144`} className="w-full" focusable="false">
-          {calendar.weeks.map((week, weekIndex) => {
-            const firstDay = week.contributionDays[0];
-            const month = firstDay?.date.slice(0, 7);
-            const showLabel = month && month !== lastMonth && weekIndex < calendar.weeks.length - 2;
-            if (month) lastMonth = month;
-            return (
-              <g key={weekIndex}>
-                {showLabel && <text x={weekIndex * 16} y="12" className="fill-muted-foreground text-[10px]">{monthLabel(month).split(" ")[0]}</text>}
-                {week.contributionDays.map((day) => (
-                  <rect
-                    key={day.date}
-                    x={weekIndex * 16}
-                    y={24 + new Date(`${day.date}T00:00:00Z`).getUTCDay() * 16}
-                    width="12"
-                    height="12"
-                    className={fills[getContributionLevel(day.contributionCount)]}
-                  >
-                    <title>{`${day.date}: ${day.contributionCount} contributions`}</title>
-                  </rect>
-                ))}
-              </g>
-            );
-          })}
+      {/* Decorative: the monthly table below holds the same data without hundreds
+          of focus stops. Labels are HTML so they don't shrink with the chart. */}
+      <div className="mt-8 hidden sm:block" aria-hidden="true">
+        <div className="relative h-6">
+          {labels.map(({ month, offset }) => (
+            <span key={month} className="label absolute top-0" style={{ left: `${offset}%` }}>{monthLabel(month).split(" ")[0]}</span>
+          ))}
+        </div>
+        <svg viewBox={`0 0 ${weeks.length * pitch - (pitch - cell)} ${7 * pitch - (pitch - cell)}`} className="w-full" focusable="false">
+          {weeks.map((week, weekIndex) => week.contributionDays.map((day) => (
+            <rect
+              key={day.date}
+              x={weekIndex * pitch}
+              y={new Date(`${day.date}T00:00:00Z`).getUTCDay() * pitch}
+              width={cell}
+              height={cell}
+              className={levels[getContributionLevel(day.contributionCount)].fill}
+            >
+              <title>{`${formatGitHubDate(day.date)}: ${day.contributionCount} contribution${day.contributionCount === 1 ? "" : "s"}`}</title>
+            </rect>
+          )))}
         </svg>
-        <p className="text-right text-xs text-muted-foreground">Stronger colour indicates more contributions.</p>
+        <p className="label mt-4 flex items-center justify-end gap-1.5">
+          <span className="mr-1">Less</span>
+          {levels.map(({ swatch }) => <span key={swatch} className={`size-3.5 forced-color-adjust-none ${swatch}`} />)}
+          <span className="ml-1">More</span>
+        </p>
       </div>
 
-      <div className="mt-5 space-y-3 sm:hidden">
-        <p className="font-mono text-xs text-muted-foreground">Latest six recorded months</p>
-        {recentMonths.map((row) => (
-          <div key={row.month}>
-            <div className="flex justify-between gap-3 text-sm">
-              <span>{monthLabel(row.month)}</span>
-              <span className="tabular-nums text-muted-foreground">{row.contributions.toLocaleString("en-AU")}</span>
+      <div className="mt-6 sm:hidden">
+        <p className="label">Latest six recorded months</p>
+        <div className="mt-3 space-y-4">
+          {months.slice(-6).map((row) => (
+            <div key={row.month}>
+              <div className="flex justify-between gap-3 text-sm">
+                <span>{monthLabel(row.month)}</span>
+                <span className="tabular-nums text-muted-foreground">{row.contributions.toLocaleString("en-AU")}</span>
+              </div>
+              <div className="mt-1.5 h-2 bg-muted" aria-hidden="true">
+                <div className="h-full bg-primary forced-color-adjust-none" style={{ width: `${(row.contributions / maximumMonth) * 100}%` }} />
+              </div>
             </div>
-            <div className="mt-1.5 h-1.5 bg-muted" aria-hidden="true">
-              <div className="h-full bg-primary" style={{ width: `${row.contributions / maximumMonth * 100}%` }} />
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
-      <details className="mt-5 border-t border-border pt-2">
-        <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-foreground underline decoration-border underline-offset-4 hover:text-primary">
-          View monthly contribution table
-        </summary>
-        <table className="mt-3 w-full text-left text-sm tabular-nums">
-          <caption className="pb-3 text-left text-xs leading-relaxed text-muted-foreground">
-            Recorded months may be partial. Active days are shown against the number of days included in the snapshot.
-          </caption>
+      <details className="disclosure mt-6">
+        <summary>View monthly table<ChevronDown aria-hidden="true" /></summary>
+        <table className="mt-3 w-full max-w-2xl text-left text-sm tabular-nums">
+          <caption className="pb-3 text-left text-muted-foreground">Active days are counted against the days recorded, so the first and last months may be partial.</caption>
           <thead>
-            <tr className="border-b border-border">
-              <th scope="col" className="py-2 pr-2 font-medium">Month</th>
-              <th scope="col" className="px-2 py-2 text-right font-medium">Contributions</th>
-              <th scope="col" className="py-2 pl-2 text-right font-medium">Active days</th>
+            <tr className="border-b border-foreground">
+              <th scope="col" className="py-2 pr-2 font-semibold">Month</th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold">Contributions</th>
+              <th scope="col" className="py-2 pl-2 text-right font-semibold">Active days</th>
             </tr>
           </thead>
           <tbody>
             {months.map((row) => (
-              <tr key={row.month} className="border-b border-border/60">
+              <tr key={row.month} className="border-b border-border">
                 <th scope="row" className="py-2 pr-2 font-normal">{monthLabel(row.month)}</th>
                 <td className="px-2 py-2 text-right">{row.contributions.toLocaleString("en-AU")}</td>
                 <td className="py-2 pl-2 text-right text-muted-foreground">{row.activeDays} / {row.recordedDays}</td>

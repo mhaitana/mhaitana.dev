@@ -3,7 +3,9 @@ import test from "node:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { getSnapshotStatus, selectFeaturedRepos, summariseActivity, summariseContributions } from "../lib/github-worklog.ts";
+import {
+  getSnapshotStatus, selectFeaturedRepos, summariseActivity, summariseContributions, summariseLanguages, technologyName,
+} from "../lib/github-worklog.ts";
 import { readGitHubSnapshot } from "../lib/github-snapshot.ts";
 
 const snapshot = JSON.parse(fs.readFileSync(new URL("../lib/github-data.json", import.meta.url), "utf8"));
@@ -49,6 +51,22 @@ test("monthly summary correctly separates year boundaries and counts active days
     { month: "2026-01", contributions: 7, activeDays: 1, recordedDays: 2 },
   ]);
   assert.deepEqual(summariseContributions({ totalContributions: 0, weeks: [] }), []);
+});
+
+test("languages under one per cent fold into Other so the bars still total 100", () => {
+  assert.deepEqual(
+    summariseLanguages([{ name: "Python", percentage: 60 }, { name: "Rust", percentage: 38.5 }, { name: "Shell", percentage: 0.9 }, { name: "CSS", percentage: 0.6 }]),
+    [{ name: "Python", percentage: 60 }, { name: "Rust", percentage: 38.5 }, { name: "Other", percentage: 1.5 }],
+  );
+  assert.deepEqual(summariseLanguages([{ name: "Python", percentage: 100 }]), [{ name: "Python", percentage: 100 }]);
+  assert.deepEqual(summariseLanguages([]), []);
+  const total = summariseLanguages(snapshot.languageStats).reduce((sum, language) => sum + language.percentage, 0);
+  assert.ok(Math.abs(total - 100) < 0.2, `Total ${total}`);
+});
+
+test("package-style technology names are shown the way people write them", () => {
+  assert.equal(technologyName({ name: "Nextjs", normalisedName: "nextjs" }), "Next.js");
+  assert.equal(technologyName({ name: "React", normalisedName: "react" }), "React");
 });
 
 test("missing, corrupt and malformed snapshots retain a useful profile and honest empty state", () => {

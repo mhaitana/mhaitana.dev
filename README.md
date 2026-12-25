@@ -18,12 +18,11 @@ A personal portfolio website for Matt Haitana, a senior software engineer based 
 - Static site generation for performance
 - SEO metadata, OpenGraph, Twitter cards, JSON-LD structured data
 - Sitemap and robots.txt generation
-- Multi-page architecture: Home, About, Worklog, Labs, Contact, Resume
-- Expandable experience timeline on the About page
+- Five pages: Home, About, Projects, Résumé and Contact
+- Career timeline on the homepage, with full role details on the About page
 - Homepage production case studies sourced from career achievements
-- Saved GitHub worklog with curated tools, grouped activity and accessible contribution summaries
+- Projects page with curated tools, saved GitHub activity and accessible contribution summaries
 - Email links and accessible clipboard copying on the Contact page
-- Filterable studio projects with visible content before JavaScript
 - Web and printable résumé from shared structured career data
 
 ## Getting started
@@ -70,6 +69,7 @@ See [Deployment.md](./Deployment.md).
 - `components/` — Reusable UI components and sections
 - `lib/` — Data, utilities, and helper functions
 - `public/` — Static assets
+- `design-system/` — Colours, type, layout and writing rules
 
 ## Author
 
@@ -90,8 +90,10 @@ npm run test:e2e
 npm run resume:pdf
 ```
 
-`TEST_BASE_URL` overrides the test/PDF server address. The browser suite covers all six routes at eight widths, both themes, keyboard controls, no JavaScript, reduced motion, text-spacing reflow, internal links, automated accessibility checks and print. Reports and captures are generated in `artifacts/` (gitignored).
+`TEST_BASE_URL` overrides the test/PDF server address. The browser suite covers all five routes at eight widths, both themes, keyboard controls, no JavaScript, reduced motion, text-spacing reflow, internal links, automated accessibility checks and print. Reports and captures are generated in `artifacts/` (gitignored).
 
 After updating `lib/data.ts`, regenerate `public/resume.pdf` with `npm run resume:pdf` and include it with the source changes. The generator prints `/resume`, so there is no separate PDF content to maintain. Review the generated pages before publishing.
 
-The GitHub worklog reads the committed snapshot only; `npm run sync-github` refreshes it. A stale label is intentional until a new snapshot is committed and deployed.
+After changing the MH mark or the homepage name, run `npm run brand:assets` against the same server. It regenerates the favicon, app icons and `public/og.png`, the image shown when a link to the site is shared.
+
+The Projects page reads the committed GitHub snapshot only; `npm run sync-github` refreshes it. A stale label is intentional until a new snapshot is committed and deployed.

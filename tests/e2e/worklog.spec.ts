@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Worklog puts original tools first and reveals additional repositories by keyboard", async ({ page }) => {
+test("Projects puts original tools first and reveals additional repositories by keyboard", async ({ page }) => {
   await page.goto("/github");
   const main = page.getByRole("main");
   await expect(main.locator("article:visible")).toHaveCount(3);
@@ -10,13 +10,13 @@ test("Worklog puts original tools first and reveals additional repositories by k
   await summary.focus();
   await page.keyboard.press("Enter");
   await expect(disclosure).toHaveAttribute("open", "");
-  await expect(disclosure.getByRole("link", { name: /View repository\s*:\s*headroom/ })).toBeVisible();
+  await expect(disclosure.getByRole("link", { name: "headroom on GitHub", exact: true })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(disclosure).not.toHaveAttribute("open", "");
   await expect(summary).toBeFocused();
 });
 
-test("Worklog groups repeated events and makes earlier activity optional", async ({ page }) => {
+test("Projects groups repeated events and makes earlier activity optional", async ({ page }) => {
   await page.goto("/github");
   const earlier = page.locator("main summary").filter({ hasText: "View earlier activity" });
   const disclosure = earlier.locator("..");
@@ -33,8 +33,10 @@ test("Worklog groups repeated events and makes earlier activity optional", async
 test("Contribution history offers a mobile summary and one keyboard-accessible table", async ({ page }) => {
   await page.goto("/github");
   const figure = page.locator("main figure");
+  const chart = figure.locator("svg:has(rect)");
   await expect(figure.locator('[tabindex="0"]')).toHaveCount(0);
-  await expect(figure.locator("svg")).toHaveAttribute("focusable", "false");
+  await expect(chart).toBeVisible();
+  await expect(chart).toHaveAttribute("focusable", "false");
   const summary = figure.locator("summary");
   await summary.focus();
   await page.keyboard.press("Enter");
@@ -46,12 +48,12 @@ test("Contribution history offers a mobile summary and one keyboard-accessible t
   await expect(summary).not.toBeFocused();
 
   await page.setViewportSize({ width: 320, height: 850 });
-  await expect(figure.locator("svg")).toBeHidden();
+  await expect(chart).toBeHidden();
   await expect(figure.getByText("Latest six recorded months")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("Worklog disclosures and saved projects work without JavaScript or GitHub access", async ({ browser }) => {
+test("Projects disclosures and saved projects work without JavaScript or GitHub access", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 900 } });
   const page = await context.newPage();
   await page.route("https://**.github.com/**", (route) => route.abort());

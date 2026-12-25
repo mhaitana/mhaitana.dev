@@ -62,11 +62,11 @@ Update `metadataBase` in `app/layout.tsx` and the hardcoded `https://mhaitana.de
 - `app/sitemap.ts`
 - `app/robots.ts`
 - `components/structured-data.tsx`
+- `lib/data.ts` (`profile.website`)
 
 ## Pre-deployment checklist
 
-- [ ] Add a real professional photo in `app/about/page.tsx`.
-- [ ] Upload or generate a downloadable `public/resume.pdf`.
+- [ ] Run `npm run resume:pdf` if `lib/data.ts` changed, and check the PDF.
 - [ ] Run `node scripts/fetch-github.mjs` to refresh GitHub data.
 - [ ] Verify Lighthouse scores.
 - [ ] Verify heading hierarchy and semantic HTML.
@@ -86,5 +86,8 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 ```
 
-Then run `npm run build`. The static files will be in the `dist` directory.
+Then run `npm run build`. The static files will be in the `out` directory.
+
+Static exports ignore `redirects`, so set up the `/labs` to `/github` redirect with your host instead.
+
 > Note: `output: "export"` disables API routes and some dynamic features. Since all of the pages (About, GitHub, Contact, Resume) are client-side or statically rendered, static export works perfectly.

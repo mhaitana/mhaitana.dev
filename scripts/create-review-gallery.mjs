@@ -1,7 +1,7 @@
 import { writeFile, access } from "node:fs/promises";
 import { join } from "node:path";
 const dir = "artifacts/ui-review";
-const routes = ["home", "about", "github", "labs", "contact", "resume"];
+const routes = ["home", "about", "github", "contact", "resume"];
 const entries = [];
 for (const route of routes) for (const width of [375, 1440]) for (const theme of ["light", "dark"]) {
   const before = `before-${route}-${width}-${theme}.png`;
