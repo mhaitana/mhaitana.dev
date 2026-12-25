@@ -18,8 +18,8 @@ To include private contributions in the language breakdown and contribution grap
 
 Token requirements:
 - Create a classic token at https://github.com/settings/tokens
-- Scope: `repo` (to read your own private repos) and `read:user`
-- Scope `read:org` is not required unless you want org-owned repos you created
+- Scope: `repo` (to read your private repos and your organisations' repos) and `read:user`
+- An organisation that restricts classic tokens, or uses single sign-on, has to allow the token. Otherwise its repos are left out.
 - Do **not** commit the token.
 
 ### Why a token is optional
@@ -31,7 +31,8 @@ Without a token the dashboard still works perfectly. It shows:
 - No contribution graph
 
 With a token it additionally shows:
-- Language stats across all your repos (public + private)
+- Language stats across all your repos and your organisations' repos (public + private)
+- Private activity as daily counts, such as "12 code pushes"
 - A full contribution graph for the last year (public + private, if enabled in your GitHub profile)
 
 Private repository names are never written to `lib/github-data.json` or shown on the site.
@@ -50,7 +51,7 @@ To set it up:
 
 When the token expires the sync starts failing. Create a new one and update the secret.
 
-This repository is public, so anyone can read the workflow's logs. The script must never print a private repository name, including in errors.
+This repository is public, so anyone can read the workflow's logs. The script must never print a private repository name, including in errors. The log line "Organisations included" shows whether every organisation was read.
 
 ### By hand
 

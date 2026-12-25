@@ -174,6 +174,19 @@ function sanitizeEvent(event) {
   };
 }
 
+// Private work is saved as daily counts only: no names, branches, titles or messages.
+function countPrivateEvents(events) {
+  const counts = new Map();
+  for (const event of events) {
+    const date = event.created_at.slice(0, 10);
+    const key = `${date}:${event.type}`;
+    const row = counts.get(key) ?? { date, type: event.type, count: 0 };
+    row.count += 1;
+    counts.set(key, row);
+  }
+  return [...counts.values()].sort((a, b) => b.date.localeCompare(a.date) || a.type.localeCompare(b.type));
+}
+
 function aggregateLanguages(repoLanguagesList) {
   const totals = {};
   let sum = 0;
@@ -505,7 +518,7 @@ function categoriseTechnologies(items) {
 
 async function fetchAllReposForLanguages() {
   const url = isAuthenticated
-    ? `https://api.github.com/user/repos?affiliation=owner&per_page=100&sort=updated`
+    ? `https://api.github.com/user/repos?affiliation=owner,organization_member&per_page=100&sort=updated`
     : `https://api.github.com/users/${USERNAME}/repos?type=owner&sort=updated&per_page=100`;
 
   let page = 1;
@@ -519,6 +532,20 @@ async function fetchAllReposForLanguages() {
     page++;
   }
 
+  return all;
+}
+
+// With a token this includes private events, in organisations as well. GitHub keeps up to 300.
+async function fetchEvents() {
+  if (!isAuthenticated) {
+    return restJson(`https://api.github.com/users/${USERNAME}/events/public?per_page=100`);
+  }
+  const all = [];
+  for (let page = 1; page <= 3; page++) {
+    const batch = await restJson(`https://api.github.com/users/${USERNAME}/events?per_page=100&page=${page}`);
+    all.push(...batch);
+    if (batch.length < 100) break;
+  }
   return all;
 }
 
@@ -560,13 +587,15 @@ async function main() {
   const detectedTools = [];
 
   for (const repo of allRepos) {
+    // Organisation repos count towards languages; only my own public repos are listed.
+    const listed = !repo.private && repo.owner.login.toLowerCase() === USERNAME.toLowerCase();
     const [languages, tech] = await Promise.all([
       repo.languages_url ? restJson(repo.languages_url) : Promise.resolve({}),
-      !repo.private ? detectRepoTechnologies(USERNAME, repo.name) : Promise.resolve([]),
+      listed ? detectRepoTechnologies(USERNAME, repo.name) : Promise.resolve([]),
     ]);
     languageList.push(languages);
 
-    if (!repo.private) {
+    if (listed) {
       const sanitized = sanitizeRepo(repo, languages);
       if (sanitized) {
         sanitized.detectedTechnologies = tech;
@@ -580,11 +609,15 @@ async function main() {
     }
   }
 
-  // --- Public events ---
-  const eventsRaw = await restJson(
-    `https://api.github.com/users/${USERNAME}/events/public?per_page=30`
-  );
-  const events = eventsRaw.filter((e) => e.public).map(sanitizeEvent);
+  // --- Events ---
+  const eventsRaw = await fetchEvents();
+  const privateRepoIds = new Set(allRepos.filter((repo) => repo.private).map((repo) => repo.id));
+  const isPublicEvent = (event) => event.public === true && !privateRepoIds.has(event.repo?.id);
+  const events = eventsRaw.filter(isPublicEvent).slice(0, 30).map(sanitizeEvent);
+  const privateActivity = countPrivateEvents(eventsRaw.filter((event) => !isPublicEvent(event)));
+  const organisationCount = new Set(
+    allRepos.filter((repo) => repo.owner.type === "Organization").map((repo) => repo.owner.login)
+  ).size;
 
   // --- Contribution calendar ---
   const contributionCalendar = await fetchContributionCalendar();
@@ -603,6 +636,8 @@ async function main() {
     profile: sanitizeProfile(profile),
     repos: publicRepos,
     events,
+    privateActivity,
+    organisationCount,
     languageStats: aggregateLanguages(languageList),
     detectedTechnologies: categoriseTechnologies(sortedTools),
     contributionCalendar,
@@ -613,7 +648,9 @@ async function main() {
   console.log(`Wrote ${OUT_PATH}`);
   console.log(`Public repos displayed: ${publicRepos.length}`);
   console.log(`Language totals include private repos: ${allRepos.some((repo) => repo.private) ? "yes" : "no"}`);
+  console.log(`Organisations included: ${organisationCount}`);
   console.log(`Public events: ${events.length}`);
+  console.log(`Days with private activity: ${new Set(privateActivity.map((row) => row.date)).size}`);
   console.log(`Detected technologies: ${sortedTools.length}`);
   console.log(
     `Contribution calendar: ${contributionCalendar ? `${contributionCalendar.totalContributions} contributions` : "unavailable without token"

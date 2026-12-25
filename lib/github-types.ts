@@ -99,6 +99,13 @@ export interface GitHubEvent {
   payload: GitHubEventPayload;
 }
 
+/** Events in private repositories, counted per day. Never add anything that identifies one. */
+export interface PrivateActivityCount {
+  date: string;
+  type: string;
+  count: number;
+}
+
 export interface GitHubData {
   fetched_at: string;
   username: string;
@@ -106,6 +113,8 @@ export interface GitHubData {
   profile: GitHubProfile;
   repos: GitHubRepo[];
   events: GitHubEvent[];
+  privateActivity?: PrivateActivityCount[];
+  organisationCount?: number;
   languageStats: LanguageStat[];
   detectedTechnologies?: Record<string, DetectedTechnology[]>;
   contributionCalendar: ContributionCalendar | null;
@@ -119,6 +128,13 @@ export interface ActivitySummary {
   latestAt: string;
   count: number;
   action?: string;
+}
+
+export interface PrivateActivityDay {
+  date: string;
+  pushes: number;
+  pullRequests: number;
+  other: number;
 }
 
 export interface ContributionMonth {
