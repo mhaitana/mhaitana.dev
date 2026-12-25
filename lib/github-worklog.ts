@@ -1,4 +1,4 @@
-import type { ActivitySummary, ContributionCalendar, ContributionMonth, GitHubEvent, GitHubRepo } from "./github-types";
+import type { ActivitySummary, ContributionCalendar, ContributionMonth, GitHubEvent, GitHubRepo, LanguageStat } from "./github-types";
 
 export type { ActivitySummary, ContributionMonth } from "./github-types";
 
@@ -19,7 +19,7 @@ export const repositoryContext: Record<string, { domain: string; description: st
   },
   "mhaitana.dev": {
     domain: "Frontend · Personal publishing",
-    description: "The source for this portfolio: a theme-aware Next.js site with a public worklog and accessible career timeline.",
+    description: "The source for this portfolio: a theme-aware Next.js site with a career timeline and saved GitHub activity.",
   },
 };
 
@@ -73,4 +73,27 @@ export function summariseContributions(calendar: ContributionCalendar): Contribu
     }
   }
   return [...months.values()].sort((a, b) => a.month.localeCompare(b.month));
+}
+
+/** Names worth a bar of their own; everything under 1% is folded into "Other". */
+export function summariseLanguages(stats: Pick<LanguageStat, "name" | "percentage">[]): { name: string; percentage: number }[] {
+  const main = stats.filter((language) => language.percentage >= 1).map(({ name, percentage }) => ({ name, percentage }));
+  const other = Math.round((100 - main.reduce((total, language) => total + language.percentage, 0)) * 10) / 10;
+  return stats.length > main.length && other > 0 ? [...main, { name: "Other", percentage: other }] : main;
+}
+
+// The sync script stores package-style names, so correct the ones that read badly.
+const technologyNames: Record<string, string> = {
+  nodejs: "Node.js",
+  nextjs: "Next.js",
+  tailwindcss: "Tailwind CSS",
+  shadcn: "shadcn/ui",
+  turbo: "Turborepo",
+  litellm: "LiteLLM",
+  tiktoken: "tiktoken",
+  neo4j: "Neo4j",
+};
+
+export function technologyName({ name, normalisedName }: { name: string; normalisedName: string }): string {
+  return technologyNames[normalisedName] ?? name;
 }

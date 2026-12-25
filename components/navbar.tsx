@@ -5,70 +5,104 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Monitor, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
+import { LogoMark } from "@/components/logo-mark";
+import { buttonVariants } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 
-const navLinks = [
-  { href: "/", label: "Index", index: "00" },
-  { href: "/about", label: "About", index: "01" },
-  { href: "/github", label: "Worklog", index: "02" },
-  { href: "/labs", label: "Labs", index: "03" },
-  { href: "/contact", label: "Contact", index: "04" },
-  { href: "/resume", label: "Résumé", index: "05" },
+const pageLinks = [
+  { href: "/about", label: "About" },
+  { href: "/github", label: "Projects" },
+  { href: "/resume", label: "Résumé" },
 ];
+const menuLinks = [{ href: "/", label: "Home" }, ...pageLinks, { href: "/contact", label: "Contact" }];
 
 export function Navbar() {
   const pathname = usePathname();
   const { setTheme, theme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
+  const hydrated = useHydrated();
   const menuRef = React.useRef<HTMLDetailsElement>(null);
+  const current = (href: string) => (pathname === href ? "page" : undefined);
 
-  React.useEffect(() => { setMounted(true); }, []);
-  React.useEffect(() => { if (menuRef.current) menuRef.current.open = false; }, [pathname]);
+  function closeMenu() {
+    if (menuRef.current) menuRef.current.open = false;
+  }
+
+  React.useEffect(closeMenu, [pathname]);
+  React.useEffect(() => {
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) closeMenu();
+    };
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    return () => document.removeEventListener("pointerdown", closeOnOutsidePress);
+  }, []);
 
   const nextTheme = theme === "system" ? "light" : theme === "light" ? "dark" : "system";
-  const ThemeIcon = !mounted || theme === "system" ? Monitor : theme === "dark" ? Moon : Sun;
-  const themeLabel = mounted ? `Theme: ${theme}. Switch to ${nextTheme} theme` : "Change colour theme";
+  const ThemeIcon = !hydrated || theme === "system" ? Monitor : theme === "dark" ? Moon : Sun;
+  const themeLabel = hydrated ? `Theme: ${theme}. Switch to ${nextTheme} theme` : "Change colour theme";
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95">
-      <nav className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:px-12" aria-label="Main navigation">
-        <Link href="/" className="group flex min-h-11 shrink-0 items-center gap-3 text-foreground" aria-label="Matt Haitana — home">
-          <span aria-hidden="true" className="flex size-9 items-center justify-center bg-foreground font-heading text-xs font-bold text-background group-hover:bg-primary group-hover:text-primary-foreground">MH</span>
-          <span className="hidden font-mono text-[0.62rem] font-semibold uppercase leading-relaxed tracking-[0.08em] sm:block">Matt Haitana<br /><span className="text-muted-foreground">Senior Software Engineer</span></span>
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-background">
+      <nav className="mx-auto flex h-18 max-w-7xl items-center gap-2 px-5 sm:px-8 lg:px-12" aria-label="Main navigation">
+        <Link href="/" className="mr-auto flex min-h-11 items-center gap-2.5" aria-label="Matt Haitana, home">
+          <LogoMark />
+          <span className="hidden text-xl font-[740] tracking-[-0.046em] min-[25rem]:block sm:text-2xl">Matt Haitana</span>
         </Link>
-        <div className="hidden items-center xl:flex">
-          {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined}
-              className={cn("flex min-h-11 items-center gap-2 border-l border-border px-3 font-mono text-[0.68rem] font-semibold uppercase tracking-wider transition-colors", pathname === link.href ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-              <span aria-hidden="true" className="text-[0.6rem]">{link.index}</span>{link.label}
+
+        <div className="mr-3 hidden h-full items-stretch md:flex">
+          {pageLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={current(link.href)}
+              className="relative flex items-center px-4 font-medium transition-colors hover:text-primary aria-[current=page]:text-primary aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-4 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-primary"
+            >
+              {link.label}
             </Link>
           ))}
         </div>
-        <div className="flex items-center gap-1">
-          <Link href="/contact" className="inline-flex min-h-11 items-center px-3 font-mono text-xs font-semibold uppercase text-primary xl:hidden">Contact</Link>
-          <button type="button" onClick={() => setTheme(nextTheme)} aria-label={themeLabel} title={themeLabel} className="flex size-11 cursor-pointer items-center justify-center border-l border-border hover:bg-muted">
-            <ThemeIcon className="size-4" aria-hidden="true" />
-          </button>
-          <details ref={menuRef} className="group/menu xl:hidden" onKeyDown={(event) => {
+
+        <Link href="/contact" aria-current={current("/contact")} className={cn(buttonVariants({ variant: "dark", size: "sm" }), "aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground")}>Contact</Link>
+
+        <button
+          type="button"
+          onClick={() => setTheme(nextTheme)}
+          aria-label={themeLabel}
+          title={themeLabel}
+          className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <ThemeIcon className="size-5" aria-hidden="true" />
+        </button>
+
+        <details
+          ref={menuRef}
+          className="group/menu md:hidden"
+          onKeyDown={(event) => {
             if (event.key === "Escape" && menuRef.current?.open) {
-              menuRef.current.open = false;
+              closeMenu();
               menuRef.current.querySelector("summary")?.focus();
             }
-          }}>
-            <summary aria-label="Navigation menu" className="flex size-11 cursor-pointer list-none items-center justify-center hover:bg-muted [&::-webkit-details-marker]:hidden">
-              <Menu className="size-5 group-open/menu:hidden" aria-hidden="true" />
-              <X className="hidden size-5 group-open/menu:block" aria-hidden="true" />
-            </summary>
-            <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-t border-border bg-background px-5 py-3 sm:px-8">
-              {navLinks.map((link) => (
-                <Link key={link.href} href={link.href} onClick={() => { if (menuRef.current) menuRef.current.open = false; }} aria-current={pathname === link.href ? "page" : undefined}
-                  className={cn("flex min-h-12 items-center justify-between border-b border-border px-3 font-mono text-xs font-semibold uppercase tracking-wider", pathname === link.href ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-                  {link.label}<span aria-hidden="true">{link.index}</span>
+          }}
+        >
+          <summary aria-label="Navigation menu" className="-mr-3 flex size-11 list-none items-center justify-center rounded-full hover:bg-muted [&::-webkit-details-marker]:hidden">
+            <Menu className="size-6 group-open/menu:hidden" aria-hidden="true" />
+            <X className="hidden size-6 group-open/menu:block" aria-hidden="true" />
+          </summary>
+          <ul className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-y border-border bg-background px-5 pb-4 sm:px-8">
+            {menuLinks.map((link) => (
+              <li key={link.href} className="border-b border-border last:border-b-0">
+                <Link
+                  href={link.href}
+                  onClick={closeMenu}
+                  aria-current={current(link.href)}
+                  className="flex min-h-14 items-center text-xl font-bold tracking-tight hover:text-primary aria-[current=page]:text-primary"
+                >
+                  {link.label}
                 </Link>
-              ))}
-            </div>
-          </details>
-        </div>
+              </li>
+            ))}
+          </ul>
+        </details>
       </nav>
     </header>
   );

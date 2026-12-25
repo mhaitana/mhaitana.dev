@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { experiences, getExperiences, selectedImpact, skillCategories } from "../lib/data.ts";
+import { buildCareerTimeline, experiences, getExperiences, profile, selectedImpact, skillCategories } from "../lib/data.ts";
 
 const now = new Date("2026-09-05T00:00:00Z");
 
@@ -14,6 +14,39 @@ test("every career role has unique, valid source dates and renderable evidence",
     }
     assert.ok(experience.title && experience.company && experience.summary, experience.id);
     assert.ok(experience.achievements.length > 0, experience.id);
+  }
+});
+
+test("roles run from the newest start date to the oldest", () => {
+  const starts = experiences.map((experience) => experience.startDate);
+  assert.deepEqual(starts, [...starts].sort().reverse());
+});
+
+test("the core stack only names technologies used in a listed role", () => {
+  const used = new Set(experiences.flatMap((experience) => experience.technologies));
+  for (const technology of profile.stack) assert.ok(used.has(technology), technology);
+});
+
+test("the timeline places roles on one axis that ends with the current month", () => {
+  const roles = [
+    { id: "now", type: "Full-time", startDate: "2026-01", endDate: null },
+    { id: "year", type: "Casual", startDate: "2025-01", endDate: "2025-12" },
+    { id: "early", type: "Reserves", startDate: "2007-10", endDate: null },
+  ];
+  // January 2025 to December 2026 is 24 months, so one year is half the axis.
+  const { spans, years, yearWidth } = buildCareerTimeline(roles, "2025-01", new Date("2026-12-25T00:00:00Z"));
+  assert.equal(yearWidth, 50);
+  assert.deepEqual(years, [{ year: 2025, offset: 0 }, { year: 2026, offset: 50 }]);
+  assert.deepEqual(spans, [
+    { id: "now", offset: 50, width: 50, clipped: false, current: true, fullTime: true },
+    { id: "year", offset: 0, width: 50, clipped: false, current: false, fullTime: false },
+    { id: "early", offset: 0, width: 100, clipped: true, current: true, fullTime: false },
+  ]);
+});
+
+test("every real role fits on the timeline", () => {
+  for (const { id, offset, width } of buildCareerTimeline(experiences, undefined, now).spans) {
+    assert.ok(offset >= 0 && width > 0 && offset + width <= 100.0001, id);
   }
 });
 

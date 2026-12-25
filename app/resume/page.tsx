@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { Container } from "@/components/container";
 import { PrintButton } from "@/components/print-button";
 import { LinkButton } from "@/components/link-button";
 import { getExperiences, profile, skillCategories } from "@/lib/data";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Resume",
-  description: "Matt Haitana's resume — senior software engineer based in Melbourne, Australia.",
-  alternates: { canonical: "/resume" },
-};
+export const metadata = pageMetadata({
+  title: "Résumé",
+  description: "Matt Haitana's résumé: senior software engineer based in Melbourne, Australia. Read it online or download the PDF.",
+  path: "/resume",
+});
 
 export const revalidate = 86400;
 
@@ -17,29 +17,26 @@ export default function ResumePage() {
   const experiences = getExperiences();
   return (
     <>
-      <section className="no-print border-b border-border py-10 sm:py-12">
-        <Container className="flex flex-wrap items-center justify-between gap-6">
-          <div>
-            <p className="eyebrow">Curriculum vitae</p>
-            <p className="mt-3 text-4xl font-bold tracking-[-0.05em] sm:text-5xl">Résumé</p>
-            <p className="mt-3 text-sm text-muted-foreground">Read online, print, or save a PDF.</p>
-          </div>
+      {/* The document below holds the page's h1, so this stays a plain label and its actions. */}
+      <section className="no-print border-b border-border">
+        <Container className="flex max-w-4xl flex-wrap items-center justify-between gap-6 py-10">
+          <p className="eyebrow">Résumé</p>
           <div className="flex flex-wrap gap-3">
-            <PrintButton />
-            <LinkButton href="/resume.pdf" size="sm" className="gap-2" download="Matt_Haitana_Resume.pdf">
-              <Download className="h-4 w-4" aria-hidden="true" />Download PDF
+            <LinkButton href="/resume.pdf" download="Matt_Haitana_Resume.pdf">
+              <Download aria-hidden="true" />Download PDF
             </LinkButton>
+            <PrintButton />
           </div>
         </Container>
       </section>
 
-      <section className="resume-section py-8 sm:py-12">
+      <section className="resume-section py-8 sm:py-14">
         <Container className="max-w-4xl">
-          <article className="resume-document min-w-0 border border-border bg-card p-5 sm:p-10" aria-label="Matt Haitana résumé">
+          <article className="resume-document panel min-w-0 p-6 sm:p-12" aria-label="Matt Haitana résumé">
             <header className="resume-header border-b border-border pb-6">
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{profile.name}</h1>
-              <p className="mt-2 text-lg font-medium">{profile.role}</p>
-              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{profile.name}</h1>
+              <p className="resume-role-line mt-2 text-lg font-medium">{profile.role}</p>
+              <div className="resume-contact mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
                 <span>{profile.location}</span>
                 <a href={`mailto:${profile.email}`} className="break-all hover:text-primary hover:underline">{profile.email}</a>
                 <a href={profile.website} className="hover:text-primary hover:underline">mhaitana.dev</a>
@@ -49,12 +46,12 @@ export default function ResumePage() {
             </header>
 
             <section className="resume-profile mt-6" aria-labelledby="resume-profile-heading">
-              <h2 id="resume-profile-heading" className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">Profile</h2>
+              <h2 id="resume-profile-heading" className="text-xs font-bold uppercase tracking-[0.08em] text-primary">Profile</h2>
               <p className="mt-3 max-w-[75ch] text-sm leading-relaxed text-muted-foreground">{profile.summary}</p>
             </section>
 
             <section className="resume-experience mt-8" aria-labelledby="resume-experience-heading">
-              <h2 id="resume-experience-heading" className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">Experience</h2>
+              <h2 id="resume-experience-heading" className="text-xs font-bold uppercase tracking-[0.08em] text-primary">Experience</h2>
               <div className="mt-4 space-y-6">
                 {experiences.map((experience) => (
                   <section key={experience.id} className="resume-role break-inside-avoid border-t border-border pt-4" aria-labelledby={`resume-${experience.id}`}>
@@ -72,7 +69,7 @@ export default function ResumePage() {
             </section>
 
             <section className="resume-skills mt-8 border-t border-border pt-5" aria-labelledby="resume-skills-heading">
-              <h2 id="resume-skills-heading" className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">Skills</h2>
+              <h2 id="resume-skills-heading" className="text-xs font-bold uppercase tracking-[0.08em] text-primary">Skills</h2>
               <div className="mt-3 grid gap-4">
                 {skillCategories.map((category) => (
                   <div key={category.name} className="break-inside-avoid">

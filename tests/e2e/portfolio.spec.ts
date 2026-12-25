@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const routes = ["/", "/about", "/github", "/labs", "/contact", "/resume"];
+const routes = ["/", "/about", "/github", "/contact", "/resume"];
 
 for (const theme of ["light", "dark"]) {
   for (const route of routes) {
@@ -51,7 +51,6 @@ for (const route of routes) {
     await page.getByRole("navigation", { name: "Main navigation" }).locator("summary").click();
     await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Résumé" })).toBeVisible();
     expect(await page.locator("main [style]").evaluateAll((elements) => elements.filter((element) => getComputedStyle(element).opacity === "0").length)).toBe(0);
-    if (route === "/labs") await expect(page.locator("main article")).toHaveCount(5);
     if (route === "/about") {
       const disclosure = page.locator("main details").first();
       await disclosure.locator("summary").click();
@@ -108,6 +107,10 @@ test("mobile menu opens by keyboard and Escape restores focus", async ({ page })
   await expect(menu.locator("..")).toHaveAttribute("open", "");
   await page.keyboard.press("Tab"); await page.keyboard.press("Escape");
   await expect(menu).toBeFocused(); await expect(menu.locator("..")).not.toHaveAttribute("open", "");
+  await menu.click();
+  await expect(menu.locator("..")).toHaveAttribute("open", "");
+  await page.mouse.click(160, 780);
+  await expect(menu.locator("..")).not.toHaveAttribute("open", "");
 });
 
 test("reduced motion and text-spacing reflow keep content available", async ({ page }) => {

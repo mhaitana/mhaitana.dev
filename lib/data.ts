@@ -49,7 +49,9 @@ export const profile = {
   website: "https://mhaitana.dev",
   github: "https://github.com/mhaitana",
   linkedin: "https://www.linkedin.com/in/mhaitana/",
-  lead: "I build product platforms, shared APIs and the systems that help teams deliver them.",
+  lead: "I build customer-facing products, the APIs behind them, and the systems that help teams ship.",
+  /** Every entry also appears in the technologies of a role below. */
+  stack: ["TypeScript", "React", "Next.js", "Node.js", "GraphQL", "AWS"],
   summary: "Senior software engineer with over a decade of experience across property technology and defence. Work spans customer-facing applications, multi-client GraphQL APIs, composable design systems and delivery infrastructure. Currently building web experiences at CoStar Group and exploring local-first AI and developer tooling.",
 };
 
@@ -64,6 +66,8 @@ export interface Experience {
   readonly period: string;
   readonly duration: string;
   title: string;
+  /** The title held at the start, when promotions changed it. */
+  startTitle?: string;
   summary: string;
   achievements: string[];
   technologies: string[];
@@ -71,7 +75,7 @@ export interface Experience {
 
 type ExperienceSource = Omit<Experience, "period" | "duration">;
 
-// Dates and achievements are the source for About, Resume and homepage evidence.
+// Newest start date first. The source for About, the résumé and the homepage.
 const experienceSources: ExperienceSource[] = [
   {
     id: "costar",
@@ -90,6 +94,21 @@ const experienceSources: ExperienceSource[] = [
     technologies: ["React", "TypeScript", "Next.js", "Node.js", "GraphQL"],
   },
   {
+    id: "future-golf",
+    company: "Future Golf",
+    type: "Casual",
+    location: "Remote",
+    startDate: "2025-03",
+    endDate: "2025-10",
+    title: "Software Developer",
+    summary: "Delivered full-stack golf platform features and automated CI/CD to improve deployment reliability and release cadence.",
+    achievements: [
+      "Delivered full-stack features for a golf-tech platform on a casual contract basis.",
+      "Improved deployment reliability and release cadence by setting up automated CI/CD pipelines.",
+    ],
+    technologies: ["React", "Node.js", "TypeScript", "CI/CD"],
+  },
+  {
     id: "domain",
     company: "Domain",
     companyUrl: "https://www.domain.com.au",
@@ -98,12 +117,13 @@ const experienceSources: ExperienceSource[] = [
     startDate: "2020-02",
     endDate: "2025-08",
     title: "Senior Software Engineer",
+    startTitle: "Frontend Developer",
     summary: "Led work across shared GraphQL APIs, design systems and delivery infrastructure. Progressed through four roles, from Frontend Developer to Senior Engineer.",
     achievements: [
-      "Architected and maintained a multi-client GraphQL BFF (Apollo Server 4 / Express / Next.js) serving web, iOS, and Android clients simultaneously, implementing field-level authorization directives and OpenAPI-to-TypeScript codegen to eliminate contract drift.",
+      "Architected and maintained a multi-client GraphQL BFF (Apollo Server 4 / Express / Next.js) serving web, iOS, and Android clients simultaneously, implementing field-level authorisation directives and OpenAPI-to-TypeScript codegen to eliminate contract drift.",
       "Led cross-platform delivery of real-time agent productivity products, establishing unified type-safe codegen pipelines, visual regression testing (Percy), snapshot testing (Roborazzi), and 80%+ coverage gates.",
       "Designed and maintained two composable design system monorepos (using Lerna and Changesets) supplying 30+ React component packages with sub-path exports and Emotion CSS-in-JS design tokens, consumed across multiple internal products.",
-      "Owned end-to-end CI/CD for a suite of containerized Node.js services on AWS ECS Fargate, authoring multi-stage Dockerfiles, Jenkins pipelines (covering unit, integration, and schema checks), and AWS CDK deployments with per-PR preview environments.",
+      "Owned end-to-end CI/CD for a suite of containerised Node.js services on AWS ECS Fargate, authoring multi-stage Dockerfiles, Jenkins pipelines (covering unit, integration, and schema checks), and AWS CDK deployments with per-PR preview environments.",
       "Promoted from Frontend Developer to Senior Engineer across four consecutive roles, leading frontend development for Agent Solutions and Realtime Agent products."
     ],
     technologies: ["React", "Node.js", "TypeScript", "GraphQL", "AWS", "Docker", "CDK", "Jenkins", "Lerna", "Cypress", "Jest"],
@@ -120,24 +140,9 @@ const experienceSources: ExperienceSource[] = [
     summary: "Built real-time auction and offer interfaces, with components and state patterns adopted across broader platforms after acquisition.",
     achievements: [
       "Built real-time auction and offer-management interfaces for real estate agents using React, Node.js, and WebSockets.",
-      "Established foundational components and real-time state synchronization patterns adopted across broader platforms after company acquisition.",
+      "Established foundational components and real-time state synchronisation patterns adopted across broader platforms after company acquisition.",
     ],
     technologies: ["React", "Node.js", "JavaScript", "WebSockets", "CSS-in-JS"],
-  },
-  {
-    id: "future-golf",
-    company: "Future Golf",
-    type: "Casual",
-    location: "Remote",
-    startDate: "2025-03",
-    endDate: "2025-10",
-    title: "Software Developer",
-    summary: "Delivered full-stack golf platform features and automated CI/CD to improve deployment reliability and release cadence.",
-    achievements: [
-      "Delivered full-stack features for a golf-tech platform on a casual contract basis.",
-      "Improved deployment reliability and release cadence by setting up automated CI/CD pipelines.",
-    ],
-    technologies: ["React", "Node.js", "TypeScript", "CI/CD"],
   },
   {
     id: "nzdf",
@@ -153,7 +158,7 @@ const experienceSources: ExperienceSource[] = [
       "Developed internal tooling and front-end systems for defence operations.",
       "Modelled operational processes, simulations, and interactive transit/logistics tools to inform capability decisions.",
     ],
-    technologies: ["JavaScript", "Simulation", "Data Visualization", "Process Modelling"],
+    technologies: ["JavaScript", "Simulation", "Data Visualisation", "Process Modelling"],
   },
   {
     id: "nz-army",
@@ -181,6 +186,57 @@ export function getExperiences(asOf: Date = new Date()): Experience[] {
 }
 
 export const experiences: Experience[] = getExperiences();
+
+export interface CareerSpan {
+  id: string;
+  /** Position and length, as percentages of the axis. */
+  offset: number;
+  width: number;
+  /** The role began before the axis does. */
+  clipped: boolean;
+  current: boolean;
+  fullTime: boolean;
+}
+
+export interface CareerTimeline {
+  spans: CareerSpan[];
+  years: { year: number; offset: number }[];
+  /** Length of one year, for drawing gridlines. */
+  yearWidth: number;
+}
+
+/** The axis opens with the first software role; reserve service began earlier. */
+export const careerAxisStart: YearMonth = "2015-01";
+
+/** Places every role on one shared month axis that ends with the current month. */
+export function buildCareerTimeline(
+  roles: readonly Pick<Experience, "id" | "type" | "startDate" | "endDate">[],
+  axisStart: YearMonth = careerAxisStart,
+  asOf: Date = new Date(),
+): CareerTimeline {
+  const first = monthIndex(axisStart);
+  const last = asOf.getUTCFullYear() * 12 + asOf.getUTCMonth() + 1;
+  const percent = (months: number) => (months / (last - first)) * 100;
+
+  const spans = roles.map((role) => {
+    const start = Math.max(monthIndex(role.startDate), first);
+    const end = role.endDate ? monthIndex(role.endDate) + 1 : last;
+    return {
+      id: role.id,
+      offset: percent(start - first),
+      width: percent(end - start),
+      clipped: monthIndex(role.startDate) < first,
+      current: role.endDate === null,
+      fullTime: role.type === "Full-time",
+    };
+  });
+
+  const years: CareerTimeline["years"] = [];
+  for (let month = Math.ceil(first / 12) * 12; month < last; month += 12) {
+    years.push({ year: month / 12, offset: percent(month - first) });
+  }
+  return { spans, years, yearWidth: percent(12) };
+}
 
 export interface SelectedImpact {
   id: string;

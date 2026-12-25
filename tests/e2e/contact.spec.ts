@@ -1,36 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Labs project filters", () => {
-  test("keeps counts, pressed state, results and keyboard focus in sync", async ({ page }) => {
-    await page.goto("/labs");
-    const cards = page.locator("#lab-projects article");
-    const results = page.getByRole("status");
-    await expect(cards).toHaveCount(5);
-    await expect(results).toHaveText("Showing all 5 projects.");
-
-    for (const stage of [
-      { name: "Live: 1 project", count: 1, message: "Showing 1 of 5 projects: live." },
-      { name: "Alpha / waitlist: 2 projects", count: 2, message: "Showing 2 of 5 projects: alpha / waitlist." },
-      { name: "In development: 2 projects", count: 2, message: "Showing 2 of 5 projects: in development." },
-      { name: "All: 5 projects", count: 5, message: "Showing all 5 projects." },
-    ]) {
-      const control = page.getByRole("button", { name: stage.name, exact: true });
-      await control.focus();
-      await control.press("Enter");
-      await expect(control).toHaveAttribute("aria-pressed", "true");
-      await expect(control).toBeFocused();
-      await expect(cards).toHaveCount(stage.count);
-      await expect(results).toHaveText(stage.message);
-      await expect(page.locator('[aria-label="Filter projects by stage"] [aria-pressed="true"]')).toHaveCount(1);
-    }
-
-    await page.getByRole("button", { name: "All: 5 projects", exact: true }).click();
-    await expect(cards).toHaveCount(5);
-    await expect(page.getByText("Case study coming soon", { exact: true })).toHaveCount(5);
-    await expect(page.locator("#lab-projects a")).toHaveCount(0);
-  });
-});
-
 test.describe("Contact email actions", () => {
   test("copies successfully, announces the result and retains focus on repeated use", async ({ page }) => {
     await page.addInitScript(() => {
@@ -91,15 +60,10 @@ test.describe("Contact email actions", () => {
   });
 });
 
-test.describe("Labs and Contact without JavaScript", () => {
+test.describe("Contact without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("shows every project and leaves the email link usable", async ({ page }) => {
-    await page.goto("/labs");
-    const cards = page.locator("#lab-projects article");
-    await expect(cards).toHaveCount(5);
-    for (const card of await cards.all()) await expect(card).toBeVisible();
-    await expect(page.getByRole("button", { name: "All: 5 projects", exact: true })).toBeDisabled();
+  test("leaves the email link usable and does not offer a dead copy button", async ({ page }) => {
     await page.goto("/contact");
     await expect(page.getByRole("link", { name: "Send an email", exact: true })).toHaveAttribute("href", "mailto:mhaitana@gmail.com");
     await expect(page.getByRole("button", { name: "Copy email", exact: true })).toBeDisabled();

@@ -1,19 +1,6 @@
-import { cn } from "@/lib/utils";
-
-export function TechnologyBadge({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+export function TechnologyBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-sm border border-border bg-background px-2.5 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-wide text-muted-foreground transition-colors duration-200 hover:border-primary hover:text-primary",
-        className
-      )}
-    >
+    <span className="inline-flex items-center rounded-full bg-muted px-3 py-1.5 text-xs font-semibold leading-tight text-muted-foreground">
       {children}
     </span>
   );

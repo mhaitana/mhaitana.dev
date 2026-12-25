@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 interface LinkButtonProps {
   href: string;
   children: React.ReactNode;
-  variant?: "default" | "outline" | "secondary" | "ghost" | "destructive" | "link";
+  variant?: "default" | "dark" | "outline" | "secondary" | "ghost" | "destructive" | "link";
   size?: "default" | "sm" | "lg" | "icon";
   className?: string;
   external?: boolean;

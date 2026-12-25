@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 
 export function PrintButton() {
   return (
-    <Button type="button" variant="outline" size="sm" onClick={() => window.print()} className="gap-2" aria-label="Print résumé">
-      <Printer className="h-4 w-4" aria-hidden="true" />
+    <Button type="button" variant="outline" onClick={() => window.print()} aria-label="Print résumé">
+      <Printer aria-hidden="true" />
       Print
     </Button>
   );

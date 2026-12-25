@@ -1,82 +1,63 @@
 import Link from "next/link";
-import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { Github, Linkedin, Mail } from "lucide-react";
+import { Container } from "@/components/container";
+import { FooterCta } from "@/components/footer-cta";
+import { LogoMark } from "@/components/logo-mark";
+import { profile } from "@/lib/data";
 
 const footerLinks = [
   { href: "/", label: "Home" },
+  { href: "/github", label: "Projects" },
   { href: "/about", label: "About" },
-  { href: "/about#experience", label: "Experience" },
-  { href: "/about#skills", label: "Skills" },
-  { href: "/github", label: "Worklog" },
-  { href: "/labs", label: "Labs" },
-  { href: "/contact", label: "Contact" },
   { href: "/resume", label: "Résumé" },
+  { href: "/about#experience", label: "Experience" },
+  { href: "/contact", label: "Contact" },
+];
+
+const socialLinks = [
+  { href: profile.github, label: "GitHub", icon: Github, external: true },
+  { href: profile.linkedin, label: "LinkedIn", icon: Linkedin, external: true },
+  { href: `mailto:${profile.email}`, label: "Email", icon: Mail, external: false },
 ];
 
 export function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
-    <footer className="border-t border-border inverse-surface">
-      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
-        <div className="grid gap-12 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div className="max-w-4xl">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-background/75">Have a hard problem?</p>
-            <Link href="/contact" className="group mt-5 inline-flex max-w-full items-end gap-3 font-heading text-[clamp(2.25rem,7vw,6rem)] font-bold leading-[0.9] tracking-[-0.06em]">
-              Let&apos;s build it
-              <ArrowUpRight className="mb-1 size-8 shrink-0 text-primary transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 sm:size-12" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-10 gap-y-0">
+    <footer className="border-t border-border">
+      <FooterCta />
+      <Container className="py-9">
+        <div className="flex flex-col justify-between gap-x-10 gap-y-5 lg:flex-row lg:items-center">
+          <Link href="/" className="flex min-h-11 w-fit items-center gap-2" aria-label="Matt Haitana, home">
+            <LogoMark className="w-8" />
+            <span className="text-xl font-[740] tracking-[-0.046em]">{profile.name}</span>
+          </Link>
+          <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-8 sm:flex sm:flex-wrap">
             {footerLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-wider text-background/75 transition-colors hover:text-background"
-              >
+              <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center text-sm font-medium transition-colors hover:text-primary">
                 {link.label}
               </Link>
             ))}
           </nav>
-
-          <div className="flex items-center gap-2 lg:col-start-2 lg:justify-end">
-            <a
-              href="https://github.com/mhaitana"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-11 items-center justify-center border border-background/20 text-background/65 transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
-              aria-label="GitHub"
-            >
-              <Github className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/mhaitana"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-11 items-center justify-center border border-background/20 text-background/65 transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
-              aria-label="LinkedIn"
-            >
-              <Linkedin className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href="mailto:mhaitana@gmail.com"
-              className="flex size-11 items-center justify-center border border-background/20 text-background/65 transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
-              aria-label="Email"
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
         </div>
 
-        <div className="mt-10 flex flex-col justify-between gap-3 border-t border-background/15 pt-6 sm:flex-row">
-          <p className="font-mono text-[0.65rem] uppercase tracking-wider text-background/70">
-            © {currentYear} Matt Haitana. All rights reserved.
-          </p>
-          <p className="font-mono text-[0.65rem] uppercase tracking-wider text-background/70">
-            Melbourne, Australia · Available worldwide
-          </p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} {profile.name} · {profile.location}</p>
+          <ul className="-mx-3 flex" aria-label="Social profiles">
+            {socialLinks.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  target={link.external ? "_blank" : undefined}
+                  rel={link.external ? "noopener noreferrer" : undefined}
+                  aria-label={link.label}
+                  className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <link.icon className="size-5" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }

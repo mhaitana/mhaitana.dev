@@ -1,209 +1,89 @@
-# Design System Master File
+# Design system: mhaitana.dev
 
-> **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.
-> If that file exists, its rules **override** this Master file.
-> If not, strictly follow the rules below.
+How the site looks, and the rules that keep it consistent. The code is the source of truth: colours, type and shared classes live in `app/globals.css`, and components in `components/`. Update this file when they change.
 
----
+## Brand
 
-**Project:** Matt Haitana Portfolio
-**Generated:** 2026-06-30 00:30:13
-**Category:** Senior software engineer portfolio
+A sibling of haitechlabs.com: the same light paper, DM Sans, pill buttons, rounded white cards and engraved illustration, with green where Labs uses blue. The site shares the style only. It doesn't mention or link to Haitech Labs.
 
----
+- **Audience:** hiring teams. Pages lead to the résumé or to Contact.
+- **Mark:** a slanted M with the same lean as the Labs H. `lib/brand.ts` holds the shape, `components/logo-mark.tsx` draws it in the header and footer, and `app/icon.svg` carries a copy.
+- **Full stop:** the name and page titles end with a green full stop.
+- **Illustration:** an original coastal landscape, drawn in code by `scripts/generate-hero-art.mjs`. Run `npm run brand:art` to redraw it. `public/landscape.webp` holds only the ink, and CSS uses it as a mask, so its colour comes from `--artwork`.
+- **Generated files:** after changing the mark, the name or the illustration, run `npm run brand:assets`. It renders the favicon, app icons and `public/og.png` (the image shown when a link is shared).
 
-## Global Rules
+## Colour
 
-### Color Palette
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| `--background` | `#fcfbf7` | `#10131a` | Page |
+| `--card` | `#ffffff` | `#181c25` | Cards |
+| `--foreground` | `#12151d` | `#f5f4ef` | Text and the dark button |
+| `--muted-foreground` | `#4b5160` | `#a9afbb` | Supporting text |
+| `--primary` | `#00783f` | `#5bd394` | Main button, links, labels and data |
+| `--primary-hover` | `#005a2f` | `#86e4b2` | Main button on hover |
+| `--secondary` | `#e4f4e9` | `#14281f` | The tinted band above the footer |
+| `--muted` | `#f1f1ed` | `#242934` | Small tags |
+| `--border` | `#dedfdc` | `#2d323d` | Hairlines and card edges |
+| `--artwork` | `#00783f` | `#2f8a5c` | The illustration |
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#2558E6` | `--color-primary` |
-| On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#E9E6DE` | `--color-secondary` |
-| Accent/CTA | `#2563EB` | `--color-accent` |
-| Background | `#F6F4EE` | `--color-background` |
-| Foreground | `#111214` | `--color-foreground` |
-| Muted | `#EBE8E0` | `--color-muted` |
-| Border | `#D4D0C7` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| Ring | `#18181B` | `--color-ring` |
+- Green is the only accent. `#00783f` has the same lightness as the Labs blue, so the two sites carry equal weight.
+- To try another accent, change `--primary`, `--primary-hover`, `--ring`, `--secondary`, `--accent` and `--artwork` in both themes, then the colours in `app/icon.svg` and `scripts/generate-brand-assets.mjs`.
+- Text contrast is at least 4.5:1 in every theme. The lowest pair is green on paper, at 5.4:1.
+- Colour never carries meaning alone. The timeline hatches casual and reserve roles, and every bar has its value in text.
 
-**Color Notes:** Warm editorial neutral + disciplined cobalt accent. Dark mode uses near-black surfaces and a softened cobalt.
+## Type
 
-### Typography
+DM Sans throughout, with the system monospace for the small green label above a title.
 
-- **Heading Font:** Archivo
-- **Body Font:** Space Grotesk
-- **Mood:** minimal, portfolio, designer, creative, clean, artistic
-- **Google Fonts:** [Archivo + Space Grotesk](https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap)
+| Class | Size | Used for |
+|---|---|---|
+| `.display-type` | 45 to 106px | The name on the homepage, nowhere else |
+| `.page-title` | 40 to 68px | Each page's `h1` |
+| `.section-title` | 30 to 42px | Section `h2` |
+| `text-lg` | 18px | Introductions |
+| Default | 16px | Body text |
+| `text-sm` | 15px | Supporting text |
+| `.label` | 14px | Metadata |
+| `.eyebrow` | 13px, uppercase, green | The label above an `h1` |
 
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
-```
+Headings are weight 660 to 670. 13px is the smallest text on the site.
 
-### Spacing Variables
+## Layout
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--space-xs` | `4px` / `0.25rem` | Tight gaps |
-| `--space-sm` | `8px` / `0.5rem` | Icon gaps, inline spacing |
-| `--space-md` | `16px` / `1rem` | Standard padding |
-| `--space-lg` | `24px` / `1.5rem` | Section padding |
-| `--space-xl` | `32px` / `2rem` | Large gaps |
-| `--space-2xl` | `48px` / `3rem` | Section margins |
-| `--space-3xl` | `64px` / `4rem` | Hero padding |
+- `Container` is 1280px wide at most, with 20, 32 or 48px side gutters.
+- `.section-space` gives sections 56 to 90px above and below, with a hairline between them. Every section sits on the page colour.
+- `--gap` spaces cards 18 to 28px apart.
+- The main links show from 768px. Below that they move into the menu, and Contact stays visible.
+- The illustration runs off the right and bottom of the homepage header, and fades out before it reaches the text. Below 720px it sits under the buttons.
+- Every page works from 320px wide with no sideways scrolling.
 
-### Shadow Depths
+## Components
 
-| Level | Value | Usage |
-|-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+| Component | What it does |
+|---|---|
+| `.panel` | The white card: 18px corners (15px on phones) and a hairline edge |
+| `PageHeader` | Page name, `h1`, optional introduction and action |
+| `SectionHeading` | Section title, optional description and link |
+| `CareerTimeline` | Every role on one time axis, built from `lib/data.ts` |
+| `ExperienceCard` | One role in full, with its achievements behind a toggle |
+| `ProjectCard` | One public repository. The whole card is the link |
+| `TechnologyBadge` | A small grey tag |
+| `LinkButton`, `Button` | Pills, 44 to 50px tall. Green for the main action, dark for Contact, outline for a second action |
+| `.disclosure` | The shared style for every `<details>` toggle |
 
----
+## Motion
 
-## Component Specs
+Colour changes take 150 to 200ms, and buttons shrink slightly when pressed. Nothing fades or slides in, so content is visible straight away and without JavaScript. Reduced-motion settings turn the rest off.
 
-### Buttons
+## Words
 
-```css
-/* Primary Button */
-.btn-primary {
-  background: #2563EB;
-  color: white;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
+- First person, plain and short, in Australian English.
+- Name things the same way everywhere. The link, page label and page title for `/github` all say Projects.
+- Only claim what `lib/data.ts` or a public repository supports.
 
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
+## Avoid
 
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #18181B;
-  border: 2px solid #18181B;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-```
-
-### Cards
-
-```css
-.card {
-  background: #FAFAFA;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
-```
-
-### Inputs
-
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
-
-.input:focus {
-  border-color: #18181B;
-  outline: none;
-  box-shadow: 0 0 0 3px #18181B20;
-}
-```
-
-### Modals
-
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
-
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
-```
-
----
-
-## Style Guidelines
-
-**Style:** Accessible & Ethical
-
-**Keywords:** High contrast, large text (16px+), keyboard navigation, screen reader friendly, WCAG compliant, focus state, semantic
-
-**Best For:** Government, healthcare, education, inclusive products, large audience, legal compliance, public
-
-**Key Effects:** Clear focus rings (3-4px), ARIA labels, skip links, responsive design, reduced motion, 44x44px touch targets
-
-### Page Pattern
-
-**Pattern Name:** Portfolio Grid
-
-- **Conversion Strategy:** Visuals first. Filter by category. Fast loading essential.
-- **CTA Placement:** Project Card Hover + Footer Contact
-- **Section Order:** 1. Hero (Name/Role), 2. Project Grid (Masonry), 3. About/Philosophy, 4. Contact
-
----
-
-## Anti-Patterns (Do NOT Use)
-
-- ❌ Small text
-- ❌ Complex navigation
-- ❌ AI purple/pink gradients
-
-### Additional Forbidden Patterns
-
-- ❌ **Emojis as icons** — Use SVG icons (Heroicons, Lucide, Simple Icons)
-- ❌ **Missing cursor:pointer** — All clickable elements must have cursor:pointer
-- ❌ **Layout-shifting hovers** — Avoid scale transforms that shift layout
-- ❌ **Low contrast text** — Maintain 4.5:1 minimum contrast ratio
-- ❌ **Instant state changes** — Always use transitions (150-300ms)
-- ❌ **Invisible focus states** — Focus states must be visible for a11y
-
----
-
-## Pre-Delivery Checklist
-
-Before delivering any UI code, verify:
-
-- [ ] No emojis used as icons (use SVG instead)
-- [ ] All icons from consistent icon set (Heroicons/Lucide)
-- [ ] `cursor-pointer` on all clickable elements
-- [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
-- [ ] Focus states visible for keyboard navigation
-- [ ] `prefers-reduced-motion` respected
-- [ ] Responsive: 375px, 768px, 1024px, 1440px
-- [ ] No content hidden behind fixed navbars
-- [ ] No horizontal scroll on mobile
+- A second accent colour, gradients, or shadows beyond the soft one on a hovered project card.
+- Photos, or artwork copied from Haitech Labs.
+- CSS outside a cascade layer. It beats every Tailwind utility, which once turned all the coloured borders grey.

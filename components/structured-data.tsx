@@ -1,52 +1,35 @@
-import Script from "next/script";
+import { getExperiences, profile } from "@/lib/data";
 
+/** Rendered in the page HTML so crawlers and link previews can read it without JavaScript. */
 export function StructuredData() {
-  const personSchema = {
+  const [currentRole] = getExperiences();
+  const graph = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Matt Haitana",
-    jobTitle: "Senior Software Engineer",
-    url: "https://mhaitana.dev",
-    email: "mailto:mhaitana@gmail.com",
-    sameAs: [
-      "https://github.com/mhaitana",
-      "https://www.linkedin.com/in/mhaitana",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://mhaitana.dev/#person",
+        name: profile.name,
+        jobTitle: profile.role,
+        url: "https://mhaitana.dev",
+        email: `mailto:${profile.email}`,
+        sameAs: [profile.github, profile.linkedin],
+        address: { "@type": "PostalAddress", addressLocality: "Melbourne", addressCountry: "AU" },
+        worksFor: { "@type": "Organization", name: currentRole.company },
+      },
+      {
+        "@type": "WebSite",
+        name: profile.name,
+        url: "https://mhaitana.dev",
+        author: { "@id": "https://mhaitana.dev/#person" },
+      },
     ],
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Melbourne",
-      addressCountry: "AU",
-    },
-    worksFor: {
-      "@type": "Organization",
-      name: "CoStar Group",
-    },
-  };
-
-  const websiteSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Matt Haitana",
-    url: "https://mhaitana.dev",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: "https://mhaitana.dev/?q={search_term_string}",
-      "query-input": "required name=search_term_string",
-    },
   };
 
   return (
-    <>
-      <Script
-        id="person-schema"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
-      />
-      <Script
-        id="website-schema"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-      />
-    </>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, "\\u003c") }}
+    />
   );
 }

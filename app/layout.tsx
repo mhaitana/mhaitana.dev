@@ -1,32 +1,28 @@
-import type { Metadata } from "next";
-import { Archivo, Space_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { SkipNav } from "@/components/skip-nav";
 import { Analytics } from "@vercel/analytics/react";
+import { shareMetadata } from "@/lib/metadata";
 
-const archivo = Archivo({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-archivo",
+  axes: ["opsz"],
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
+const title = "Matt Haitana | Senior Software Engineer";
+const description =
+  "Senior Software Engineer in Melbourne, Australia. I build customer-facing web products, the APIs behind them and the pipelines that ship them.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mhaitana.dev"),
-  title: {
-    default: "Matt Haitana | Senior Software Engineer",
-    template: "%s | Matt Haitana",
-  },
-  description:
-    "Senior Software Engineer based in Melbourne, Australia. Experienced in React, Node.js, real-time systems, and scalable frontend platforms.",
+  title: { default: title, template: "%s | Matt Haitana" },
+  description,
   keywords: [
     "Matt Haitana",
     "Senior Software Engineer",
@@ -39,22 +35,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Matt Haitana", url: "https://github.com/mhaitana" }],
   creator: "Matt Haitana",
-  openGraph: {
-    title: "Matt Haitana | Senior Software Engineer",
-    description:
-      "Senior Software Engineer based in Melbourne, Australia. Experienced in React, Node.js, real-time systems, and scalable frontend platforms.",
-    type: "website",
-    locale: "en_AU",
-    url: "https://mhaitana.dev",
-    siteName: "Matt Haitana",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Matt Haitana | Senior Software Engineer",
-    description:
-      "Senior Software Engineer based in Melbourne, Australia. Experienced in React, Node.js, real-time systems, and scalable frontend platforms.",
-    creator: "@mhaitana",
-  },
+  ...shareMetadata({ title, description, path: "/" }),
   robots: {
     index: true,
     follow: true,
@@ -66,12 +47,17 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: "/",
-  },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
   },
+};
+
+/** Matches the browser chrome to the page background in each theme. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfbf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#10131a" },
+  ],
 };
 
 export default function RootLayout({
@@ -80,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-AU" suppressHydrationWarning className={`h-full antialiased ${archivo.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en-AU" suppressHydrationWarning className={`h-full antialiased ${dmSans.variable}`}>
       <body className="min-h-full flex flex-col bg-background text-foreground" suppressHydrationWarning>
         <Providers>
           <SkipNav />
